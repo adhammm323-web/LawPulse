@@ -5,3 +5,9 @@ data/
 # Editor / assistant settings (not part of the project)
 .claude/
 backup/
+
+# Run guide PDF is shared with the team directly, not on GitHub
+Law_Pulse_Run_Guide.pdf
+
+# PDFs (guides) stay on our computers, not on GitHub
+*.pdf
