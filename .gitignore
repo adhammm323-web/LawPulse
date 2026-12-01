@@ -13,3 +13,13 @@ Law_Pulse_Run_Guide.pdf
 *.pdf
 SYNTAX_GUIDE_AR.md
 CODE_GUIDE_AR.md
+database-export/
+
+# Code quality tools (kept on our computers only)
+eslint.config.js
+.stylelintrc.json
+.htmlvalidate.json
+.prettierrc.json
+.prettierignore
+vitest.config.js
+tests/

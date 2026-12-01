@@ -1,7 +1,0 @@
-backend/
-node_modules/
-backup/
-database-export/
-*.pdf
-*.md
-public/html/
