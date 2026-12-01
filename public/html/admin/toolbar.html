@@ -1,0 +1,20 @@
+<!-- ================= ADMIN (same shell + components as the Lawyer portal) ================= -->
+<!-- toolbar shown above every admin page -->
+<div class="admin-toolbar bg-white rounded-4 p-3 mb-4 hidden" id="adminToolbar">
+  <label class="visually-hidden" for="adminSearch">Search</label>
+  <input
+    type="text"
+    class="form-control search-bar shadow-none"
+    id="adminSearch"
+    placeholder="Filter this table, or type “lawyers”, “payments”… and press Enter"
+    autocomplete="off"
+  />
+  <button
+    type="button"
+    class="btn btn-light border fw-semibold rounded-3 notif-btn"
+    id="notifBtn"
+    aria-label="Notifications"
+  >
+    <i data-lucide="bell" class="ic"></i><span class="nav-count" id="notifCount">0</span>
+  </button>
+</div>

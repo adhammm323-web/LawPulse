@@ -1,0 +1,77 @@
+<!-- ---------- shared pieces ---------- -->
+<template id="t-toast">
+  <div class="toast"><i data-lucide="check" class="ic"></i></div>
+</template>
+
+<template id="t-modal">
+  <div class="modal"><div class="box"></div></div>
+</template>
+
+<template id="t-who">
+  <div class="who">
+    <div class="avatar" data-slot="avatar"></div>
+    <div><b data-slot="name"></b><small data-slot="sub"></small></div>
+  </div>
+</template>
+
+<!-- ---------- client: lawyer directory card ---------- -->
+<template id="t-directory-card">
+  <div class="col-sm-6 col-xl-4 lawyer-item">
+    <div class="lawyer-card compact card border-0 shadow-sm rounded-4 h-100 text-center">
+      <!-- [html-validate-disable-next element-required-attributes: template, js/directory.js sets src] -->
+      <img data-slot="photo" alt="" loading="lazy" />
+      <!-- [html-validate-disable-next empty-heading: template, js/directory.js fills the name] -->
+      <h5 data-slot="name"></h5>
+      <span class="law-badge" data-slot="title"></span>
+      <p class="lawyer-location">📍 <span data-slot="location">Egypt</span></p>
+      <button
+        class="btn btn-dark law-btn fw-semibold rounded-3 w-100"
+        type="button"
+        data-slot="view"
+      >
+        View Profile
+      </button>
+    </div>
+  </div>
+</template>
+
+<!-- ---------- modals ---------- -->
+
+<template id="t-modal-card">
+  <h3 class="x-mb-12">Bar association card</h3>
+  <div data-slot="who"></div>
+  <div class="cardimg x-my-16">
+    <i data-lucide="id-card" class="ic lg"></i>Uploaded card preview
+  </div>
+  <div class="grid2 x-mb-16">
+    <div>
+      <small class="x-muted">Age</small>
+      <div><b data-slot="age"></b></div>
+    </div>
+    <div>
+      <small class="x-muted">Submitted</small>
+      <div><b data-slot="date"></b></div>
+    </div>
+  </div>
+  <div class="x-actions">
+    <button type="button" class="btn btn-ghost" data-slot="close">Close</button>
+    <button type="button" class="btn btn-bad" data-slot="reject">Reject</button>
+    <button type="button" class="btn btn-primary" data-slot="accept">Accept</button>
+  </div>
+</template>
+
+<template id="t-modal-suspend">
+  <!-- [html-validate-disable-next empty-heading: template, js/admin.js fills the title] -->
+  <h3 data-slot="title"></h3>
+  <p class="x-modal-p2">The client will not be able to log in or send requests.</p>
+  <div class="field">
+    <label>Reason</label>
+    <textarea class="x-textarea-sm" placeholder="e.g. Violation of terms"></textarea>
+  </div>
+  <div class="x-actions">
+    <button type="button" class="btn btn-ghost" data-slot="cancel">Cancel</button>
+    <button type="button" class="btn btn-bad" data-slot="suspend">
+      <i data-lucide="ban" class="ic sm"></i>Suspend
+    </button>
+  </div>
+</template>

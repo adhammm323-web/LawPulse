@@ -1,0 +1,160 @@
+/* ==========================================================================
+   Law Pulse — 11-responsive-portal.css  (11 من 13)
+   تظبيط الشاشات الصغيرة للبوابة.
+   الملفات بتتحمّل بالترتيب ده من index.html، والترتيب مهم (القاعدة اللي بعد بتكسب).
+   ========================================================================== */
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 1100px) {
+  .main-content {
+    padding: 24px;
+  }
+  .deadline-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .availability-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Tablet & phone: sidebar becomes a slide-in drawer */
+@media (max-width: 991.98px) {
+  #appContainer .mobile-bar {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--dark);
+    color: #fff;
+  }
+  .mobile-menu-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: var(--gold);
+    background: #1a1a1a;
+  }
+  .mobile-brand {
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    color: var(--gold);
+  }
+  .mobile-user {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    font-size: 12px;
+  }
+  #appContainer .sidebar {
+    width: min(290px, 85vw);
+    transform: translateX(-105%);
+    transition: transform 0.3s ease;
+    box-shadow: none;
+  }
+  #appContainer.sidebar-open .sidebar {
+    transform: none;
+    box-shadow: 8px 0 30px rgba(0, 0, 0, 0.35);
+  }
+  #appContainer.sidebar-open .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    background: rgba(0, 0, 0, 0.5);
+    animation: fade 0.2s ease;
+  }
+  .main-content,
+  .footer {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .footer {
+    border-radius: 20px 20px 0 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    padding: 20px 16px 50px;
+  }
+  .hero-card,
+  .premium-hero,
+  .profile-summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .premium-price {
+    justify-content: flex-start;
+  }
+  .deadline-grid,
+  .availability-grid {
+    grid-template-columns: 1fr;
+  }
+  .chat-input-area {
+    flex-direction: column;
+  }
+  .chat-input-area .btn {
+    width: 100%;
+  }
+  .chat-input-field {
+    width: 100%;
+  }
+  .msg {
+    max-width: 85%;
+  }
+  .section-title-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .ui-scroll-table {
+    padding-bottom: 4px;
+  }
+  .hero-card .law-btn {
+    width: 100%;
+  }
+  .lawyer-profile-photo {
+    width: 110px;
+    height: 110px;
+    flex-basis: 110px;
+  }
+  .profile-overview-list strong {
+    max-width: 100%;
+  }
+  .mini-list > div {
+    flex-wrap: wrap;
+    gap: 4px 20px;
+  }
+}
+
+@media (max-width: 576px) {
+  #appContainer {
+    font-size: 14.5px;
+  }
+  .page-header {
+    padding: 1.1rem !important;
+  }
+  .form-control {
+    font-size: 16px; /* prevents zoom on iPhone */
+  }
+  .request-row {
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+  .appointment-card {
+    flex-wrap: wrap;
+  }
+  .conversation-item {
+    grid-template-columns: 42px 1fr auto;
+  }
+  .footer .col-md-4 {
+    text-align: center !important;
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "law-pulse",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Law Pulse legal platform. The app runs from backend/ (Express + Prisma + MySQL), which also serves public/.",
+  "scripts": {
+    "start": "npm run build:html && npm --prefix backend start",
+    "dev": "npm run build:html && npm --prefix backend run dev",
+    "test": "npm --prefix backend test",
+    "seed": "npm --prefix backend run seed",
+    "user:delete": "npm --prefix backend run user:delete --",
+    "lawyers:demo": "npm --prefix backend run lawyers:demo --",
+    "db:diagram": "npm --prefix backend run db:diagram",
+    "build:html": "node scripts/build-html.js",
+    "build:html:check": "node scripts/build-html.js --check",
+    "test:web": "vitest run",
+    "lint": "eslint public tests scripts eslint.config.js vitest.config.js && stylelint \"public/css/*.css\" && html-validate public/index.html",
+    "format": "prettier --write public tests scripts",
+    "format:check": "prettier --check public tests scripts",
+    "check": "npm run build:html:check && npm run lint && npm run format:check && npm run test:web"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^17.14.0",
+    "html-validate": "^11.24.0",
+    "jsdom": "^31.0.1",
+    "prettier": "^3.10.1",
+    "stylelint": "^18.1.0",
+    "stylelint-config-standard": "^41.1.0",
+    "vitest": "^5.1.2"
+  }
+}

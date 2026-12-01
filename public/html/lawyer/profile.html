@@ -1,0 +1,183 @@
+<!-- ================= Lawyer: own profile + verification ================= -->
+<section class="page-view" id="lawyer-profile">
+  <header class="page-header bg-white rounded-4 p-4 mb-4">
+    <h1>My Profile &amp; Verification</h1>
+    <p>
+      Complete your public profile and upload your bar association card to get verified.
+    </p>
+    <span class="case-chip" id="verifyChip">–</span>
+  </header>
+  <div class="dark-card hero-card bg-dark text-white rounded-4 p-4" id="verifyBanner">
+    <div>
+      <h2 id="verifyTitle">Verification</h2>
+      <p id="verifyText">Loading…</p>
+    </div>
+    <button
+      type="button"
+      class="btn btn-dark law-btn fw-semibold rounded-3"
+      id="verifySubmitBtn"
+    >
+      Submit for review
+    </button>
+  </div>
+  <div class="mt-4 row g-4">
+    <div class="col-lg-7">
+      <div class="bg-white rounded-4 p-4 h-100">
+        <h3>Public profile</h3>
+        <div class="photo-editor mt-2">
+          <!-- [html-validate-disable-next attribute-allowed-values: js/lawyer.js sets the photo] -->
+          <img class="lawyer-profile-photo" id="lpPhoto" src="" alt="Your profile photo" />
+          <div>
+            <label class="btn btn-light border fw-semibold rounded-3 mb-0" for="lpPhotoFile"
+              >Upload photo</label
+            >
+            <input
+              class="visually-hidden"
+              type="file"
+              id="lpPhotoFile"
+              accept=".png,.jpg,.jpeg"
+            />
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="lpPhotoRemove">
+              Remove
+            </button>
+            <p class="small text-secondary mb-0 mt-1">
+              PNG or JPG, up to 2 MB. Shown on your public profile once you are verified.
+            </p>
+          </div>
+        </div>
+        <form class="row g-3 mt-1" id="lawyerProfileForm" novalidate>
+          <div class="col-md-6">
+            <label for="lpTitle">Professional title</label>
+            <input
+              type="text"
+              class="form-control shadow-none"
+              id="lpTitle"
+              name="title"
+              maxlength="120"
+              placeholder="e.g. Corporate Lawyer"
+            />
+          </div>
+          <div class="col-md-6">
+            <label for="lpFee">Consultation fee (EGP)</label>
+            <input
+              class="form-control shadow-none"
+              id="lpFee"
+              name="consultationFee"
+              type="number"
+              min="1"
+              step="0.01"
+              placeholder="e.g. 750"
+            />
+          </div>
+          <div class="col-12">
+            <label for="lpBio">About you</label>
+            <textarea
+              class="form-control shadow-none"
+              id="lpBio"
+              name="bio"
+              rows="4"
+              maxlength="3000"
+              placeholder="Your experience and how you help clients (at least 30 characters)"
+            ></textarea>
+          </div>
+          <div class="col-12">
+            <label>Practice areas (1 to 5)</label>
+            <div
+              class="practice-tags filter-tags"
+              id="lpSpecs"
+              role="group"
+              aria-label="Practice areas"
+            ></div>
+          </div>
+          <div class="col-md-6">
+            <label for="lpYears">Years of experience</label>
+            <input
+              class="form-control shadow-none"
+              id="lpYears"
+              name="yearsExperience"
+              type="number"
+              min="0"
+              max="60"
+            />
+          </div>
+          <div class="col-md-6">
+            <label for="lpLanguages">Languages</label>
+            <input
+              type="text"
+              class="form-control shadow-none"
+              id="lpLanguages"
+              name="languages"
+              maxlength="120"
+              placeholder="Arabic, English"
+            />
+          </div>
+          <div class="col-md-6">
+            <label for="lpLocation">Location</label>
+            <input
+              type="text"
+              class="form-control shadow-none"
+              id="lpLocation"
+              name="location"
+              maxlength="120"
+              placeholder="Cairo, Egypt"
+            />
+          </div>
+          <div class="col-md-6">
+            <label for="lpMode">Consultations</label>
+            <select class="form-control shadow-none" id="lpMode" name="consultationMode">
+              <option value="BOTH">Online and in person</option>
+              <option value="ONLINE">Online only</option>
+              <option value="IN_PERSON">In person only</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="lpResponse">Response time</label>
+            <input
+              type="text"
+              class="form-control shadow-none"
+              id="lpResponse"
+              name="responseTime"
+              maxlength="60"
+              placeholder="Within 24 hours"
+            />
+          </div>
+          <div class="col-12">
+            <button class="btn btn-dark law-btn fw-semibold rounded-3" type="submit">
+              Save profile
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="bg-white rounded-4 p-4 h-100">
+        <h3>Verification documents</h3>
+        <p class="text-secondary">
+          Your bar association card is required. PDF, JPG or PNG, up to 10 MB. Only admins
+          can see these files.
+        </p>
+        <div class="check-list mt-3" id="verifyChecklist"></div>
+        <div class="mt-3 d-flex gap-2 align-items-end flex-wrap">
+          <div>
+            <label for="vdType">Type</label>
+            <select class="form-control shadow-none" id="vdType">
+              <option value="BAR_CARD">Bar association card</option>
+              <option value="NATIONAL_ID">National ID</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+          <label class="btn btn-light border fw-semibold rounded-3 mb-0" for="vdFile"
+            >Choose file &amp; upload</label
+          >
+          <input
+            class="visually-hidden"
+            type="file"
+            id="vdFile"
+            accept=".pdf,.png,.jpg,.jpeg"
+          />
+        </div>
+        <div class="schedule-list mt-4" id="verifyDocs"></div>
+      </div>
+    </div>
+  </div>
+</section>

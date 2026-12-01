@@ -1,0 +1,2370 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Law Pulse</title>
+
+    <!-- Styles, split by area. Order matters: a later rule wins over an earlier one. -->
+    <!-- 01-07: base, buttons, preloader, login screen, shared widgets -->
+    <link rel="stylesheet" href="./css/01-base.css" />
+    <link rel="stylesheet" href="./css/02-buttons.css" />
+    <link rel="stylesheet" href="./css/03-preloader.css" />
+    <link rel="stylesheet" href="./css/04-shared.css" />
+    <link rel="stylesheet" href="./css/05-auth.css" />
+    <link rel="stylesheet" href="./css/06-widgets.css" />
+    <link rel="stylesheet" href="./css/07-responsive-auth.css" />
+    <!-- 08-13: the portal (client, lawyer and admin pages) -->
+    <link rel="stylesheet" href="./css/08-portal-layout.css" />
+    <link rel="stylesheet" href="./css/09-sidebar.css" />
+    <link rel="stylesheet" href="./css/10-pages.css" />
+    <link rel="stylesheet" href="./css/11-responsive-portal.css" />
+    <link rel="stylesheet" href="./css/12-portal-components.css" />
+    <link rel="stylesheet" href="./css/13-directory-reviews.css" />
+
+    <!-- Libraries (deferred, they run in this order before the app code in js/) -->
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"
+      defer
+    ></script>
+    <!-- api.js = REST client for the Express API -->
+    <script src="./api.js" defer></script>
+    <!-- App code, split by feature. Order matters: core first, main last (it starts the app). -->
+    <script src="./js/core.js" defer></script>
+    <script src="./js/auth.js" defer></script>
+    <script src="./js/navigation.js" defer></script>
+    <script src="./js/directory.js" defer></script>
+    <script src="./js/forms.js" defer></script>
+    <script src="./js/client.js" defer></script>
+    <script src="./js/chat.js" defer></script>
+    <script src="./js/ai.js" defer></script>
+    <script src="./js/notifications.js" defer></script>
+    <script src="./js/lawyer.js" defer></script>
+    <script src="./js/admin.js" defer></script>
+    <script src="./js/toolbar.js" defer></script>
+    <script src="./js/main.js" defer></script>
+  </head>
+
+  <body>
+    <!--
+      ⚠ الملف ده بيتولد أوتوماتيك من فولدر public/html/ (npm run build:html). عدّل في public/html/ مش هنا.
+
+      فهرس الصفحة (ابحث بـ Ctrl+F عن الـ id):
+        1) PRELOADER             شاشة التحميل                public/html/index.html
+        2) LOGIN / SIGN UP       #auth                        public/html/auth.html
+        3) PORTAL                #appContainer                public/html/portal/sidebar.html + footer.html
+             العميل:   #home #lawyers #profile #consultation #dashboard #chat #reviews #complaints #faq #contact   → public/html/client/
+             المحامي:  #lawyer-dashboard #lawyer-cases #lawyer-schedule #lawyer-rating #lawyer-premium #lawyer-escrow #lawyer-profile   → public/html/lawyer/
+             مشترك:    #ai-tools                                                                              → public/html/shared/
+             الأدمن:   #admin-overview #admin-lawyers #admin-clients #admin-complaints #admin-reviews #admin-payments #admin-ai   → public/html/admin/
+        4) MODAL ROOT            مكان النوافذ                public/html/index.html
+        5) TEMPLATES             قوالب بيتنسخوا من js/       public/html/templates.html
+      كل صفحة <section class="page-view" id="...">، واحدة بس بتظهر في المرة (js/navigation.js).
+    -->
+    <!-- ============ 1) PRELOADER (first thing the visitor sees) ============ -->
+    <div id="preloader">
+      <img alt="Law Pulse" class="preloader-img" src="./logo (3).png" />
+      <div class="spinner"></div>
+    </div>
+
+    <!-- ============ 2) LOGIN / SIGN UP ============ -->
+    <section id="auth" class="hidden">
+      <div class="auth-brand">
+        <div class="logo">
+          <span class="mark">
+            <i data-lucide="scale" class="ic lg"></i>
+          </span>
+          Law Pulse
+        </div>
+
+        <div>
+          <h1>Your Case.<br />Our Pulse.</h1>
+
+          <p>
+            Find the right lawyer, follow your case, and keep every payment protected in escrow.
+          </p>
+
+          <div class="feat">
+            <div>
+              <i data-lucide="shield-check" class="ic"></i>
+              Verified lawyers with bar association cards
+            </div>
+
+            <div>
+              <i data-lucide="wallet" class="ic"></i>
+              Secure escrow payments
+            </div>
+
+            <div>
+              <i data-lucide="sparkles" class="ic"></i>
+              AI legal assistant &amp; document tools
+            </div>
+          </div>
+        </div>
+
+        <small class="x-copyright">© 2026 Law Pulse</small>
+      </div>
+
+      <div class="auth-side">
+        <div class="auth-card">
+          <!-- visible on phones only (the brand panel is hidden there) -->
+          <div class="logo auth-mlogo">
+            <span class="mark"><i data-lucide="scale" class="ic lg"></i></span>
+            Law Pulse
+          </div>
+
+          <h2 id="authTitle">Welcome back</h2>
+
+          <p class="sub" id="authSub">Choose your portal and log in to continue.</p>
+
+          <!-- User Roles -->
+          <div class="roles" id="roles">
+            <button type="button" class="role active" data-role="client">
+              <i data-lucide="user" class="ic lg"></i>
+              Client
+            </button>
+
+            <button type="button" class="role" data-role="lawyer">
+              <i data-lucide="briefcase" class="ic lg"></i>
+              Lawyer
+            </button>
+
+            <button type="button" class="role" data-role="admin">
+              <i data-lucide="shield-check" class="ic lg"></i>
+              Admin
+            </button>
+          </div>
+
+          <!-- Login / Signup -->
+          <div class="seg" id="modeSeg">
+            <button type="button" class="active" data-mode="login">Login</button>
+            <button type="button" data-mode="signup">Sign up</button>
+          </div>
+
+          <!-- Authentication Form -->
+          <form id="authForm" novalidate>
+            <!-- Full Name -->
+            <div class="field signup-only hidden" data-f="name">
+              <label>Full name</label>
+              <div class="input">
+                <i data-lucide="user" class="ic"></i>
+                <input type="text" name="name" placeholder="e.g. Mona Adel" autocomplete="name" />
+              </div>
+              <div class="err"></div>
+            </div>
+
+            <!-- Email -->
+            <div class="field" data-f="email">
+              <label>Email address</label>
+              <div class="input">
+                <i data-lucide="mail" class="ic"></i>
+                <input
+                  name="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  autocomplete="email"
+                />
+              </div>
+              <div class="err"></div>
+            </div>
+
+            <!-- Phone -->
+            <div class="field signup-only hidden" data-f="phone">
+              <label>Phone number</label>
+              <div class="input">
+                <i data-lucide="phone" class="ic"></i>
+                <input type="text" name="phone" placeholder="+20 10 0000 0000" autocomplete="tel" />
+              </div>
+              <div class="err"></div>
+            </div>
+
+            <!-- Lawyer Signup Fields -->
+            <div class="lawyer-only hidden">
+              <div class="grid2">
+                <div class="field" data-f="barEmail">
+                  <label>Bar association email</label>
+                  <div class="input">
+                    <i data-lucide="id-card" class="ic"></i>
+                    <input name="barEmail" type="email" placeholder="name@bar.org.eg" />
+                  </div>
+                  <div class="err"></div>
+                </div>
+
+                <div class="field" data-f="age">
+                  <label>Age</label>
+                  <div class="input">
+                    <i data-lucide="calendar" class="ic"></i>
+                    <input name="age" type="number" min="21" max="80" placeholder="e.g. 34" />
+                  </div>
+                  <div class="err"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div class="field" data-f="password">
+              <label>Password</label>
+              <div class="input">
+                <i data-lucide="lock" class="ic"></i>
+                <input
+                  name="password"
+                  type="password"
+                  placeholder="••••••••"
+                  autocomplete="current-password"
+                />
+                <button type="button" class="eye" aria-label="Show password">
+                  <i data-lucide="eye" class="ic"></i>
+                </button>
+              </div>
+              <div class="err"></div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="field signup-only hidden" data-f="confirm">
+              <label>Confirm password</label>
+              <div class="input">
+                <i data-lucide="lock" class="ic"></i>
+                <input
+                  name="confirm"
+                  type="password"
+                  placeholder="••••••••"
+                  autocomplete="new-password"
+                />
+              </div>
+              <div class="err"></div>
+            </div>
+
+            <!-- Admin Note -->
+            <div class="note admin-note hidden" id="adminNote">
+              <i data-lucide="shield-check" class="ic"></i>
+              <span>
+                Admin accounts are created internally. Sign-up is not available for this portal.
+              </span>
+            </div>
+
+            <!-- Server error (wrong password, suspended account ...) -->
+            <div class="form-alert hidden" id="authError" role="alert"></div>
+
+            <!-- Submit -->
+            <button class="btn btn-primary btn-block" id="authBtn" type="submit">
+              Login as Client
+            </button>
+          </form>
+
+          <!-- Switch Login / Signup -->
+          <div class="switch-line" id="switchLine">
+            <span data-show-mode="login">
+              New here?
+              <a data-switch-to="signup">Create an account</a>
+            </span>
+            <span data-show-mode="signup" class="hidden">
+              Already have an account?
+              <a data-switch-to="login">Login</a>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3) PORTAL (client, lawyer and admin share this shell) ============ -->
+    <div class="app-container hidden" id="appContainer">
+      <!-- Mobile top bar (phones / tablets) -->
+      <div class="mobile-bar">
+        <button type="button" class="mobile-menu-btn" data-menu aria-label="Open menu">
+          <i data-lucide="menu" class="ic lg"></i>
+        </button>
+        <span class="mobile-brand">Law Pulse</span>
+        <span class="mobile-user" id="mobileAvatar">LP</span>
+      </div>
+      <div class="sidebar-backdrop" data-close-menu></div>
+
+      <!-- ================= Sidebar ================= -->
+      <aside class="sidebar">
+        <div class="logo-container">
+          <img alt="Law Pulse" class="sidebar-logo" src="./logo (3).png" />
+        </div>
+
+        <!-- Logged-in user (role decides which menu is shown) -->
+        <!-- [html-validate-disable-next prefer-native-element: a div keeps the card layout; it has role=button, tabindex and Enter key support] -->
+        <div
+          class="portal-user"
+          role="button"
+          tabindex="0"
+          id="accountBtn"
+          title="Account settings"
+        >
+          <div class="portal-avatar" id="portalAvatar">LP</div>
+          <div>
+            <strong id="portalName">Guest</strong>
+            <small id="portalRole">Client</small>
+          </div>
+        </div>
+
+        <nav class="nav-menu" id="clientNav" aria-label="Client menu">
+          <a class="nav-btn active" href="#home"><i data-lucide="house" class="ic"></i>Home</a>
+          <a class="nav-btn" href="#lawyers"><i data-lucide="search" class="ic"></i>Find Lawyer</a>
+          <a class="nav-btn" href="#dashboard"
+            ><i data-lucide="layout-grid" class="ic"></i>Dashboard</a
+          >
+          <a class="nav-btn" href="#chat"
+            ><i data-lucide="message-circle" class="ic"></i>Chat
+            <span class="nav-count hidden" data-chat-count>0</span></a
+          >
+          <a class="nav-btn" href="#faq"><i data-lucide="circle-help" class="ic"></i>FAQ</a>
+          <a class="nav-btn" href="#reviews"
+            ><i data-lucide="star" class="ic"></i>Reviews
+            <span class="nav-count hidden" id="cntToReview">0</span></a
+          >
+          <a class="nav-btn" href="#complaints"><i data-lucide="flag" class="ic"></i>Complaints</a>
+          <a class="nav-btn" href="#ai-tools"><i data-lucide="sparkles" class="ic"></i>AI Tools</a>
+          <a class="nav-btn" href="#contact"><i data-lucide="mail" class="ic"></i>Contact</a>
+          <button type="button" class="nav-btn logout-btn" data-logout>
+            <i data-lucide="log-out" class="ic"></i>Logout
+          </button>
+        </nav>
+
+        <nav class="nav-menu hidden" id="lawyerNav" aria-label="Lawyer menu">
+          <a class="nav-btn active" href="#lawyer-dashboard"
+            ><i data-lucide="layout-grid" class="ic"></i>Dashboard</a
+          >
+          <a class="nav-btn" href="#lawyers"><i data-lucide="search" class="ic"></i>Find Lawyer</a>
+          <a class="nav-btn" href="#lawyer-cases"
+            ><i data-lucide="briefcase" class="ic"></i>Cases
+            <span class="nav-count" id="cntRequests">0</span></a
+          >
+          <a class="nav-btn" href="#lawyer-schedule"
+            ><i data-lucide="calendar" class="ic"></i>Schedule</a
+          >
+          <a class="nav-btn" href="#lawyer-rating"
+            ><i data-lucide="star" class="ic"></i>Rating &amp; Service</a
+          >
+          <a class="nav-btn" href="#lawyer-profile"
+            ><i data-lucide="user-cog" class="ic"></i>My Profile
+            <span class="nav-count hidden" id="cntVerification">!</span></a
+          >
+          <a class="nav-btn" href="#chat"
+            ><i data-lucide="message-circle" class="ic"></i>Chat
+            <span class="nav-count hidden" data-chat-count>0</span></a
+          >
+          <a class="nav-btn" href="#ai-tools"><i data-lucide="sparkles" class="ic"></i>AI Tools</a>
+          <a class="nav-btn" href="#lawyer-premium"
+            ><i data-lucide="crown" class="ic"></i>Premium</a
+          >
+          <a class="nav-btn" href="#lawyer-escrow"
+            ><i data-lucide="wallet" class="ic"></i>Receive Escrow</a
+          >
+          <button type="button" class="nav-btn logout-btn" data-logout>
+            <i data-lucide="log-out" class="ic"></i>Logout
+          </button>
+        </nav>
+
+        <nav class="nav-menu hidden" id="adminNav" aria-label="Admin menu">
+          <a class="nav-btn active" href="#admin-overview"
+            ><i data-lucide="layout-grid" class="ic"></i>Overview</a
+          >
+          <a class="nav-btn" href="#admin-lawyers"
+            ><i data-lucide="briefcase" class="ic"></i>Lawyers
+            <span class="nav-count" id="cntLawyers">0</span></a
+          >
+          <a class="nav-btn" href="#admin-clients"><i data-lucide="users" class="ic"></i>Clients</a>
+          <a class="nav-btn" href="#admin-complaints"
+            ><i data-lucide="flag" class="ic"></i>Complaints
+            <span class="nav-count" id="cntComplaints">0</span></a
+          >
+          <a class="nav-btn" href="#admin-reviews"
+            ><i data-lucide="star" class="ic"></i>Reviews
+            <span class="nav-count" id="cntReviews">0</span></a
+          >
+          <a class="nav-btn" href="#admin-payments"
+            ><i data-lucide="wallet" class="ic"></i>Payments &amp; Escrow</a
+          >
+          <a class="nav-btn" href="#admin-ai"
+            ><i data-lucide="sparkles" class="ic"></i>AI &amp; Resources</a
+          >
+          <button type="button" class="nav-btn logout-btn" data-logout>
+            <i data-lucide="log-out" class="ic"></i>Logout
+          </button>
+        </nav>
+      </aside>
+
+      <!-- ================= Main Content ================= -->
+      <main class="main-content">
+        <!-- ================= Client Home ================= -->
+        <section class="page-view" id="home">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Law Pulse Web Portal</h1>
+            <p>Find the right lawyer and manage your legal journey in one place.</p>
+          </header>
+          <div class="dark-card hero-card bg-dark text-white rounded-4 p-4">
+            <div>
+              <span class="eyebrow">LEGAL SUPPORT MADE SIMPLE</span>
+              <h2>Start with the right legal direction.</h2>
+              <p>
+                Browse experienced lawyers, request a consultation and follow your case from your
+                dashboard.
+              </p>
+            </div>
+            <button
+              type="button"
+              class="btn btn-dark law-btn fw-semibold rounded-3"
+              data-nav="lawyers"
+            >
+              Find a Lawyer
+            </button>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <div class="section-title-row">
+              <div>
+                <h2>How it works</h2>
+                <p class="text-secondary">
+                  A simple path from choosing a lawyer to following your request.
+                </p>
+              </div>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="step-card bg-light border rounded-3 p-4 h-100">
+                  <span class="step-number">01</span>
+                  <h3>Choose</h3>
+                  <p>Select the legal specialty that matches your case.</p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="step-card bg-light border rounded-3 p-4 h-100">
+                  <span class="step-number">02</span>
+                  <h3>Browse</h3>
+                  <p>Compare lawyer profiles, areas of practice and experience.</p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="step-card bg-light border rounded-3 p-4 h-100">
+                  <span class="step-number">03</span>
+                  <h3>Request</h3>
+                  <p>Send a consultation request and follow its status.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <h2>Popular legal services</h2>
+            <div class="mt-4 row g-3">
+              <div class="col-md-6 col-xl-3">
+                <div class="feature-card bg-light border rounded-3 p-4 h-100">
+                  <h4>Corporate &amp; Commercial</h4>
+                  <p>Contracts, company matters and commercial agreements.</p>
+                </div>
+              </div>
+              <div class="col-md-6 col-xl-3">
+                <div class="feature-card bg-light border rounded-3 p-4 h-100">
+                  <h4>Dispute Resolution</h4>
+                  <p>Litigation, arbitration and dispute strategy.</p>
+                </div>
+              </div>
+              <div class="col-md-6 col-xl-3">
+                <div class="feature-card bg-light border rounded-3 p-4 h-100">
+                  <h4>Intellectual Property</h4>
+                  <p>Trademark, copyright and brand protection support.</p>
+                </div>
+              </div>
+              <div class="col-md-6 col-xl-3">
+                <div class="feature-card bg-light border rounded-3 p-4 h-100">
+                  <h4>Employment Law</h4>
+                  <p>Workplace agreements, disputes and employment advice.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <h2>Quick actions</h2>
+            <div class="mt-4 row g-3">
+              <div class="col-md-4">
+                <a
+                  class="action-card bg-dark text-white rounded-3 p-4 h-100 text-decoration-none"
+                  href="#lawyers"
+                  ><strong>Browse Lawyers</strong
+                  ><span>Explore available legal specialists →</span></a
+                >
+              </div>
+              <div class="col-md-4">
+                <a
+                  class="action-card bg-dark text-white rounded-3 p-4 h-100 text-decoration-none"
+                  href="#dashboard"
+                  ><strong>Track Requests</strong
+                  ><span>Check consultations and request status →</span></a
+                >
+              </div>
+              <div class="col-md-4">
+                <a
+                  class="action-card bg-dark text-white rounded-3 p-4 h-100 text-decoration-none"
+                  href="#faq"
+                  ><strong>Legal FAQ</strong
+                  ><span>Read answers to common platform questions →</span></a
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= Lawyers (cards are generated by js/directory.js) ================= -->
+        <section class="page-view" id="lawyers">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Our Lawyers</h1>
+            <p>Browse verified Egyptian legal professionals and search by name or practice area.</p>
+          </header>
+          <div class="search-panel bg-white rounded-4 p-4">
+            <label class="search-label" for="lawyerSearch">Search lawyers</label>
+            <input
+              type="text"
+              autocomplete="off"
+              class="form-control search-bar shadow-none"
+              id="lawyerSearch"
+              placeholder="Start typing a lawyer name..."
+            />
+            <div
+              class="practice-tags filter-tags"
+              id="practiceFilters"
+              role="group"
+              aria-label="Filter by practice area"
+            >
+              <button type="button" class="active" data-area="">All</button>
+            </div>
+            <div class="directory-toolbar mt-3">
+              <label for="lawyerSort" class="mb-0">Sort by</label>
+              <select class="form-control shadow-none" id="lawyerSort">
+                <option value="recommended">Recommended</option>
+                <option value="rating">Highest rated</option>
+                <option value="experience">Most experienced</option>
+                <option value="fee_asc">Fee: low to high</option>
+                <option value="fee_desc">Fee: high to low</option>
+                <option value="name">Name (A–Z)</option>
+              </select>
+              <span class="text-secondary small" id="lawyerCount" aria-live="polite"></span>
+            </div>
+          </div>
+          <p class="search-not-found hidden" id="lawyerNotFound">No lawyers match your search.</p>
+          <div class="row g-3 lawyer-grid" id="lawyerGrid"></div>
+          <nav class="directory-pager hidden" id="lawyerPager" aria-label="Lawyer pages">
+            <button type="button" class="btn btn-light border btn-sm" id="lawyerPrev">
+              ← Previous
+            </button>
+            <span class="small text-secondary" id="lawyerPageInfo"></span>
+            <button type="button" class="btn btn-light border btn-sm" id="lawyerNext">
+              Next →
+            </button>
+          </nav>
+        </section>
+
+        <!-- ================= Lawyer Profile ================= -->
+        <section class="page-view" id="profile">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Lawyer Profile</h1>
+            <p>Review professional focus, practice areas and consultation availability.</p>
+          </header>
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <div class="profile-summary">
+                  <!-- [html-validate-disable-next attribute-allowed-values: js/directory.js sets the photo] -->
+                  <img class="lawyer-profile-photo" id="profileImage" src="" alt="Lawyer profile" />
+                  <div>
+                    <h2 id="profileName">Lawyer Name</h2>
+                    <p class="text-secondary" id="profileRole">Role • Egypt</p>
+                    <span class="law-badge">Verified lawyer</span>
+                    <span class="gold-text fw-bold ms-2" id="profileRating"></span>
+                  </div>
+                </div>
+                <div class="divider"></div>
+                <h4>About</h4>
+                <p id="profileAbout">
+                  Select one of the available lawyer profiles to view details.
+                </p>
+                <h4 class="mt-4">Practice Areas</h4>
+                <div class="practice-tags" id="profilePracticeAreas"></div>
+                <h4 class="mt-4">Professional Overview</h4>
+                <div class="mini-list mt-3 profile-overview-list">
+                  <div>
+                    <span>Experience</span>
+                    <strong id="profileExperience">—</strong>
+                  </div>
+                  <div>
+                    <span>Location</span>
+                    <strong id="profileLocation">Egypt</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="profile-side-card bg-white rounded-4 p-4 border rounded-3 h-100">
+                <h4>Consultation Details</h4>
+                <div class="mini-list">
+                  <div>
+                    <span>Languages</span>
+                    <strong id="profileLanguages">Arabic, English</strong>
+                  </div>
+                  <div>
+                    <span>Response Time</span>
+                    <strong id="profileResponseTime">Within 24 hours</strong>
+                  </div>
+                  <div>
+                    <span>Consultation</span>
+                    <strong id="profileConsultation">Online / In person</strong>
+                  </div>
+                  <div>
+                    <span>Fee</span>
+                    <strong id="profileFee">—</strong>
+                  </div>
+                </div>
+                <h4 class="mt-4">Weekly hours</h4>
+                <div class="mini-list" id="profileHours"></div>
+                <button
+                  class="w-100 mt-4 btn btn-dark law-btn fw-semibold rounded-3"
+                  type="button"
+                  data-book
+                >
+                  Book Consultation
+                </button>
+                <button
+                  class="w-100 mt-2 btn btn-light border fw-semibold rounded-3"
+                  type="button"
+                  data-nav="lawyers"
+                >
+                  Back to Lawyers
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <h3>Client reviews</h3>
+            <p class="text-secondary" id="profileReviewSummary">
+              Reviews from completed consultations.
+            </p>
+            <div class="mt-3 row g-3" id="profileReviews"></div>
+          </div>
+        </section>
+
+        <!-- ================= Consultation ================= -->
+        <section class="page-view" id="consultation">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Request Consultation</h1>
+            <p>
+              Book an appointment with
+              <span class="gold-text fw-bold" id="consultationLawyerName">your selected lawyer</span
+              >.
+            </p>
+          </header>
+          <div class="row g-4">
+            <div class="col-lg-6">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <h3>Consultation Request</h3>
+                <p class="text-secondary">
+                  Add the basic case details so the lawyer can review your request.
+                </p>
+                <p class="small text-secondary mb-0" id="consultationHours"></p>
+                <form class="row g-3 mt-1" id="consultationForm" novalidate>
+                  <div class="col-md-6">
+                    <label for="consultationName">Full Name</label>
+                    <input
+                      type="text"
+                      class="form-control shadow-none"
+                      id="consultationName"
+                      name="fullName"
+                      placeholder="Enter your name"
+                      autocomplete="name"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label for="consultationIssue">Issue Type</label>
+                    <select
+                      class="form-control shadow-none"
+                      id="consultationIssue"
+                      name="issueType"
+                    >
+                      <option value="">Select issue type</option>
+                      <option>Criminal</option>
+                      <option>Family</option>
+                      <option>Business</option>
+                      <option>Contract Review</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label for="consultationSubject">Subject</label>
+                    <input
+                      type="text"
+                      class="form-control shadow-none"
+                      id="consultationSubject"
+                      name="subject"
+                      maxlength="120"
+                      placeholder="e.g. Reviewing a rental contract"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label for="consultationDate">Date</label>
+                    <input
+                      class="form-control shadow-none"
+                      id="consultationDate"
+                      name="date"
+                      type="date"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label for="consultationTime">Time</label>
+                    <input
+                      class="form-control shadow-none"
+                      id="consultationTime"
+                      name="time"
+                      type="time"
+                    />
+                  </div>
+                  <div class="col-12">
+                    <label for="consultationMode">Meeting type</label>
+                    <select class="form-control shadow-none" id="consultationMode" name="mode">
+                      <option value="ONLINE">Online</option>
+                      <option value="IN_PERSON">In person</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label for="consultationDescription">Description</label>
+                    <textarea
+                      class="form-control shadow-none"
+                      id="consultationDescription"
+                      name="description"
+                      placeholder="Briefly describe your case..."
+                      rows="4"
+                      maxlength="500"
+                    ></textarea>
+                  </div>
+                  <div class="col-12">
+                    <label for="consultationFiles">Supporting documents (optional)</label>
+                    <input
+                      class="form-control shadow-none"
+                      id="consultationFiles"
+                      type="file"
+                      multiple
+                      accept=".pdf,.png,.jpg,.jpeg,.docx"
+                    />
+                    <small class="text-secondary"
+                      >Up to 3 files · PDF, JPG, PNG or DOCX · only you and this lawyer can open
+                      them.</small
+                    >
+                  </div>
+                  <div class="col-12">
+                    <button class="w-100 btn btn-dark law-btn fw-semibold rounded-3" type="submit">
+                      Send Request
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <h3>What happens next?</h3>
+                <div class="timeline-list mt-4">
+                  <div>
+                    <b>1</b>
+                    <span
+                      ><strong>Request review</strong
+                      ><small>The lawyer reviews the information you submitted.</small></span
+                    >
+                  </div>
+                  <div>
+                    <b>2</b>
+                    <span
+                      ><strong>Confirmation</strong
+                      ><small
+                        >You receive confirmation when the appointment is accepted.</small
+                      ></span
+                    >
+                  </div>
+                  <div>
+                    <b>3</b>
+                    <span
+                      ><strong>Consultation</strong
+                      ><small>Meet at the agreed date and discuss your legal matter.</small></span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= Client Dashboard ================= -->
+        <section class="page-view" id="dashboard">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Client Dashboard</h1>
+            <p>Manage consultations, legal requests and important case activity.</p>
+          </header>
+          <div class="dashboard-stats row g-3">
+            <div class="col-sm-6 col-md-4">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="cStatActive">–</h3>
+                <p>Active Requests</p>
+                <small>Pending or accepted</small>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="cStatUpcoming">–</h3>
+                <p>Upcoming Consultations</p>
+                <small>Scheduled from today</small>
+              </div>
+            </div>
+            <div class="col-sm-12 col-md-4">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="cStatDocs">–</h3>
+                <p>Shared Documents</p>
+                <small>Tap a document to open it</small>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 row g-4">
+            <div class="col-lg-6">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <div class="section-title-row">
+                  <div>
+                    <h3>Recent Requests</h3>
+                    <p class="text-secondary">Your latest legal consultation activity.</p>
+                  </div>
+                  <a class="btn btn-light border btn-sm fw-semibold rounded-3" href="#lawyers"
+                    >New request</a
+                  >
+                </div>
+                <div id="cRecentRequests" aria-live="polite"></div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <h3>Upcoming Consultation</h3>
+                <div class="mt-4" id="cUpcoming"></div>
+                <a
+                  class="d-inline-block mt-4 btn btn-dark law-btn fw-semibold rounded-3"
+                  href="#chat"
+                  >Open Chat</a
+                >
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <div class="section-title-row">
+              <div>
+                <h3>Documents</h3>
+                <p class="text-secondary">
+                  PDF, JPG, PNG or DOCX, up to 10 MB. Only you and your lawyer can open them.
+                </p>
+              </div>
+              <label class="btn btn-light border btn-sm fw-semibold rounded-3 mb-0" for="docUpload"
+                >Upload</label
+              >
+              <input
+                class="visually-hidden"
+                type="file"
+                id="docUpload"
+                accept=".pdf,.png,.jpg,.jpeg,.docx"
+              />
+            </div>
+            <div class="mt-4 row g-3" id="cDocuments"></div>
+          </div>
+        </section>
+
+        <!-- ================= Chat ================= -->
+        <section class="page-view" id="chat">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>In-App Chat</h1>
+            <p>Keep case communication organized in one place.</p>
+          </header>
+          <div class="row g-4">
+            <div class="col-lg-4">
+              <div class="conversation-panel bg-white rounded-4 p-4 border rounded-3 h-100">
+                <h4>Conversations</h4>
+                <div class="conversation-list" id="chatConversations"></div>
+              </div>
+            </div>
+            <div class="col-lg-8">
+              <div class="chat-box bg-white rounded-4 p-4 border rounded-3 h-100">
+                <div class="chat-header-line">
+                  <div>
+                    <h4 id="chatName">Select a conversation</h4>
+                    <span class="online" id="chatOnline"></span>
+                  </div>
+                  <span class="case-chip" id="chatCase">—</span>
+                </div>
+                <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+                <div class="chat-input-area">
+                  <div class="chat-input-field">
+                    <input
+                      type="text"
+                      class="form-control shadow-none"
+                      id="chatMessageInput"
+                      placeholder="Type a message..."
+                      autocomplete="off"
+                    />
+                  </div>
+                  <button
+                    class="btn btn-dark law-btn fw-semibold rounded-3"
+                    id="chatSendButton"
+                    type="button"
+                  >
+                    Send
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= FAQ ================= -->
+        <section class="page-view" id="faq">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>FAQ &amp; Legal Questions</h1>
+            <p>Quick answers about consultations, requests, communication and escrow.</p>
+          </header>
+          <div class="bg-white rounded-4 p-4">
+            <h3>Frequently asked questions</h3>
+            <div class="faq-list mt-4" id="faqList" aria-live="polite"></div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <h3>Need more help?</h3>
+            <p class="text-secondary">
+              If your question is related to your account or a platform issue, contact the Law Pulse
+              support team.
+            </p>
+            <a
+              class="d-inline-block mt-4 btn btn-dark law-btn fw-semibold rounded-3"
+              href="#contact"
+              >Contact Support</a
+            >
+          </div>
+        </section>
+
+        <!-- ================= Client: reviews ================= -->
+        <section class="page-view" id="reviews">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>My Reviews</h1>
+            <p>
+              Rate your lawyer after a completed consultation. Your review goes to the lawyer and
+              helps other clients.
+            </p>
+          </header>
+          <div class="bg-white rounded-4 p-4">
+            <h3>Waiting for your review</h3>
+            <p class="text-secondary">Completed consultations you have not rated yet.</p>
+            <div class="request-list mt-3" id="toReviewList"></div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <h3>Reviews you wrote</h3>
+            <div class="row g-3 mt-1" id="myReviewsList"></div>
+          </div>
+        </section>
+
+        <!-- ================= Complaints ================= -->
+        <section class="page-view" id="complaints">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Complaints &amp; Suggestions</h1>
+            <p>Submit feedback and keep the important details clear for the support team.</p>
+          </header>
+          <div class="row g-4">
+            <div class="col-lg-6">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <h3>Submit a complaint or suggestion</h3>
+                <form class="mt-4" id="complaintForm" novalidate>
+                  <div class="mb-3">
+                    <label for="complaintSubject">Subject</label>
+                    <input
+                      type="text"
+                      class="form-control shadow-none"
+                      id="complaintSubject"
+                      name="subject"
+                      placeholder="Complaint or suggestion title"
+                      maxlength="100"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label for="complaintCategory">Category</label>
+                    <select class="form-control shadow-none" id="complaintCategory" name="category">
+                      <option value="">Select category</option>
+                      <option>Platform Issue</option>
+                      <option>Consultation</option>
+                      <option>Payment / Escrow</option>
+                      <option>Lawyer Service</option>
+                      <option>Suggestion</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label for="complaintDetails">Details</label>
+                    <textarea
+                      class="form-control shadow-none"
+                      id="complaintDetails"
+                      name="details"
+                      placeholder="Write details..."
+                      rows="5"
+                      maxlength="600"
+                    ></textarea>
+                  </div>
+                  <button class="btn btn-dark law-btn fw-semibold rounded-3" type="submit">
+                    Submit
+                  </button>
+                </form>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <h3>Before submitting</h3>
+                <div class="check-list mt-4">
+                  <p>✓ Mention the related request or case when available.</p>
+                  <p>✓ Describe what happened in a clear order.</p>
+                  <p>✓ Avoid sharing passwords or sensitive login details.</p>
+                  <p>✓ Add the result you expect from the support team.</p>
+                </div>
+                <div class="support-note bg-dark text-white rounded-3 p-3">
+                  <strong>Support review</strong>
+                  <span
+                    >Your submission will appear with a reference number after it is
+                    registered.</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <div class="section-title-row">
+              <div>
+                <h3>Your submissions</h3>
+                <p class="text-secondary">Status updates from the support team appear here.</p>
+              </div>
+            </div>
+            <div id="cComplaints" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <!-- ================= Contact ================= -->
+        <section class="page-view" id="contact">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Contact Us</h1>
+            <p>Reach the Law Pulse team for platform questions and support.</p>
+          </header>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="info-card bg-light border rounded-3 p-3 h-100">
+                <span class="contact-icon">✉</span>
+                <h4>Email Support</h4>
+                <p>
+                  <a class="gold-link fw-semibold" href="mailto:support@lawpulse.example"
+                    >support@lawpulse.example</a
+                  >
+                </p>
+                <small>General platform assistance</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="info-card bg-light border rounded-3 p-3 h-100">
+                <span class="contact-icon">☎</span>
+                <h4>Support Line</h4>
+                <p>
+                  <a class="gold-link fw-semibold" href="tel:+201010273596">+20&nbsp;1010273596</a>
+                </p>
+                <small>Sunday – Thursday</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="info-card bg-light border rounded-3 p-3 h-100">
+                <span class="contact-icon">◷</span>
+                <h4>Working Hours</h4>
+                <p>9:00 AM – 5:00 PM</p>
+                <small>Cairo local time</small>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 row g-4">
+            <div class="col-lg-6">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <h3>Send a message</h3>
+                <form class="mt-4" id="contactForm" novalidate>
+                  <div class="mb-3">
+                    <label for="contactName">Full Name</label>
+                    <input
+                      type="text"
+                      class="form-control shadow-none"
+                      id="contactName"
+                      name="fullName"
+                      placeholder="Enter your name"
+                      autocomplete="name"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label for="contactEmail">Email</label>
+                    <input
+                      class="form-control shadow-none"
+                      id="contactEmail"
+                      name="email"
+                      placeholder="Enter your email"
+                      type="email"
+                      autocomplete="email"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label for="contactMessage">Message</label>
+                    <textarea
+                      class="form-control shadow-none"
+                      id="contactMessage"
+                      name="message"
+                      placeholder="Write your message..."
+                      rows="4"
+                      maxlength="500"
+                    ></textarea>
+                  </div>
+                  <button class="btn btn-dark law-btn fw-semibold rounded-3" type="submit">
+                    Send Message
+                  </button>
+                </form>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <h3>What can support help with?</h3>
+                <div class="mini-list mt-4">
+                  <div>
+                    <span>Account</span>
+                    <strong>Login and profile questions</strong>
+                  </div>
+                  <div>
+                    <span>Requests</span>
+                    <strong>Consultation status and scheduling</strong>
+                  </div>
+                  <div>
+                    <span>Platform</span>
+                    <strong>Technical issues and feedback</strong>
+                  </div>
+                  <div>
+                    <span>Escrow</span>
+                    <strong>Payment flow questions</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= Lawyer Dashboard ================= -->
+        <section class="page-view" id="lawyer-dashboard">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Lawyer Dashboard</h1>
+            <p>Manage your legal work and client requests.</p>
+            <span class="case-chip">Lawyer</span>
+          </header>
+          <div class="dark-card hero-card bg-dark text-white rounded-4 p-4">
+            <div>
+              <h2>Welcome back, <span id="lawyerWelcomeName">Mona</span></h2>
+              <p>Here is your daily summary and the work that needs your attention.</p>
+            </div>
+            <a class="btn btn-dark law-btn fw-semibold rounded-3" href="#lawyer-schedule"
+              >View Schedule</a
+            >
+          </div>
+          <div class="dashboard-stats row g-3">
+            <div class="col-sm-6 col-md-4">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="lStatActive">–</h3>
+                <p>Active Cases</p>
+                <small id="lStatActiveSub">&nbsp;</small>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="lStatRating">–</h3>
+                <p>Overall Rating</p>
+                <small>Based on recent reviews</small>
+              </div>
+            </div>
+            <div class="col-sm-12 col-md-4">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="lStatPending">–</h3>
+                <p>Pending Requests</p>
+                <small id="lStatPendingSub">&nbsp;</small>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <div class="section-title-row">
+              <div>
+                <h3>Consultation Requests</h3>
+                <p class="text-secondary">
+                  Requests sent to you. Accept a request to open a case and book the appointment.
+                </p>
+              </div>
+              <a class="text-decoration-none fw-semibold small gold-link" href="#lawyer-cases"
+                >View cases →</a
+              >
+            </div>
+            <div
+              class="practice-tags filter-tags mt-2"
+              id="lRequestTabs"
+              role="group"
+              aria-label="Filter requests by status"
+            >
+              <button type="button" class="active" data-status="PENDING" aria-pressed="true">
+                Pending
+              </button>
+              <button type="button" data-status="ACCEPTED" aria-pressed="false">Accepted</button>
+              <button type="button" data-status="" aria-pressed="false">All</button>
+            </div>
+            <div class="ui-scroll-table mt-3">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Client</th>
+                    <th>Issue</th>
+                    <th>Requested for</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="lRequestsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="mt-4 row g-4">
+            <div class="col-lg-6">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <h3>Today's Schedule</h3>
+                <div class="schedule-list mt-4" id="lToday"></div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <h3>Escrow at a glance</h3>
+                <div class="mini-list mt-4">
+                  <div><span>Available balance</span><strong id="lEscAvailable">–</strong></div>
+                  <div><span>Held in escrow</span><strong id="lEscPending">–</strong></div>
+                  <div><span>Total released</span><strong id="lEscTotal">–</strong></div>
+                </div>
+                <a
+                  class="d-inline-block mt-4 btn btn-dark law-btn fw-semibold rounded-3"
+                  href="#lawyer-escrow"
+                  >Open Escrow</a
+                >
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <h3>Quick Actions</h3>
+            <div class="mt-4 row g-3">
+              <div class="col-md-4">
+                <a
+                  class="action-card bg-dark text-white rounded-3 p-4 h-100 text-decoration-none"
+                  href="#lawyer-cases"
+                  ><strong>Manage Cases</strong
+                  ><span>Review active files and case status →</span></a
+                >
+              </div>
+              <div class="col-md-4">
+                <a
+                  class="action-card bg-dark text-white rounded-3 p-4 h-100 text-decoration-none"
+                  href="#lawyer-schedule"
+                  ><strong>Update Schedule</strong><span>Add case notes and appointments →</span></a
+                >
+              </div>
+              <div class="col-md-4">
+                <a
+                  class="action-card bg-dark text-white rounded-3 p-4 h-100 text-decoration-none"
+                  href="#lawyer-escrow"
+                  ><strong>Check Escrow</strong><span>Review balances and release status →</span></a
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= Lawyer Cases ================= -->
+        <section class="page-view" id="lawyer-cases">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Manage Lawyer Cases</h1>
+            <p>Track active matters, deadlines and current case status.</p>
+          </header>
+          <div class="dashboard-stats row g-3">
+            <div class="col-sm-6 col-md-4">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="lCaseActive">–</h3>
+                <p>Active</p>
+                <small>Pending or in progress</small>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="lCaseReview">–</h3>
+                <p>Under Review</p>
+                <small>Waiting on documents</small>
+              </div>
+            </div>
+            <div class="col-sm-12 col-md-4">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="lCaseDone">–</h3>
+                <p>Completed</p>
+                <small>Closed matters</small>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <div class="section-title-row">
+              <div>
+                <h3>Case list</h3>
+                <p class="text-secondary">Change a status to update the case right away.</p>
+              </div>
+              <a class="btn btn-light border btn-sm fw-semibold rounded-3" href="#lawyer-schedule"
+                >Add case update</a
+              >
+            </div>
+            <div class="ui-scroll-table mt-3">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Client</th>
+                    <th>Case</th>
+                    <th>Status</th>
+                    <th>Next Action</th>
+                    <th>Update status</th>
+                  </tr>
+                </thead>
+                <tbody id="lCasesBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <h3>Upcoming deadlines</h3>
+            <div class="deadline-grid mt-4" id="lDeadlines"></div>
+          </div>
+        </section>
+
+        <!-- ================= Lawyer Schedule ================= -->
+        <section class="page-view" id="lawyer-schedule">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Update Case &amp; Schedule</h1>
+            <p>Add case notes, review appointments and plan your upcoming work.</p>
+          </header>
+          <div class="row g-4">
+            <div class="col-lg-6">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <h3>Add Case Update</h3>
+                <form class="mt-4" id="caseUpdateForm" novalidate>
+                  <div class="mb-3">
+                    <label for="caseSelect">Case</label>
+                    <select class="form-control shadow-none" id="caseSelect" name="caseId">
+                      <option value="">Select case</option>
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label for="caseNotes">Case Notes</label>
+                    <textarea
+                      class="form-control shadow-none"
+                      id="caseNotes"
+                      name="caseNotes"
+                      placeholder="Add procedures or case updates..."
+                      rows="4"
+                      maxlength="600"
+                    ></textarea>
+                  </div>
+                  <div class="mb-3">
+                    <label for="nextAppointment">Next Appointment</label>
+                    <input
+                      class="form-control shadow-none"
+                      id="nextAppointment"
+                      name="nextAppointment"
+                      type="datetime-local"
+                    />
+                  </div>
+                  <button class="btn btn-dark law-btn fw-semibold rounded-3" type="submit">
+                    Save Data
+                  </button>
+                </form>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <h3>Upcoming Appointments</h3>
+                <div class="schedule-list mt-4" id="lUpcoming" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <div class="section-title-row">
+              <div>
+                <h3>Weekly availability</h3>
+                <p class="text-secondary">
+                  Clients can only request times inside these hours (Cairo time).
+                </p>
+              </div>
+              <button
+                type="button"
+                class="btn btn-light border btn-sm fw-semibold rounded-3"
+                id="editAvailabilityBtn"
+              >
+                Edit hours
+              </button>
+            </div>
+            <div class="availability-grid mt-4" id="availabilityGrid"></div>
+          </div>
+        </section>
+
+        <!-- ================= Lawyer Rating ================= -->
+        <section class="page-view" id="lawyer-rating">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Rating &amp; Service</h1>
+            <p>Review client feedback and monitor service quality.</p>
+          </header>
+          <div class="row g-4">
+            <div class="col-lg-4">
+              <div class="dark-card rating-summary bg-dark text-white rounded-4 p-4 h-100">
+                <span>Overall Rating</span>
+                <h2 id="rOverall">–</h2>
+                <p id="rOverallSub">Based on published client reviews.</p>
+              </div>
+            </div>
+            <div class="col-lg-8">
+              <div class="rating-bars bg-white rounded-4 p-4 h-100" id="rBars"></div>
+            </div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <h3>Recent Client Reviews</h3>
+            <div class="mt-4 row g-3" id="rReviews"></div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <h3>Service Performance</h3>
+            <div class="compact-stats mt-4 row g-3">
+              <div class="col-md-4">
+                <h3 class="gold-text fw-bold" id="rCompleted">–</h3>
+                <p>Completed Consultations</p>
+              </div>
+              <div class="col-md-4">
+                <h3 class="gold-text fw-bold" id="rReviewCount">–</h3>
+                <p>Published Reviews</p>
+              </div>
+              <div class="col-md-4">
+                <h3 class="gold-text fw-bold" id="rAcceptRate">–</h3>
+                <p>Requests Accepted</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= Premium ================= -->
+        <section class="page-view" id="lawyer-premium">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Premium Subscription</h1>
+            <p>Increase profile visibility and access additional lawyer tools.</p>
+          </header>
+          <div class="premium-hero bg-dark text-white rounded-4 p-4">
+            <div>
+              <span class="eyebrow">LAW PULSE PREMIUM</span>
+              <h2>Premium Plan</h2>
+              <p>Built for lawyers who want stronger visibility and better workflow tools.</p>
+            </div>
+            <div class="premium-price">
+              <strong>$49.99</strong>
+              <span>/ Month</span>
+              <button
+                type="button"
+                class="btn btn-dark law-btn fw-semibold rounded-3"
+                id="premiumBtn"
+              >
+                Subscribe Now
+              </button>
+              <small class="d-block mt-2" id="premiumNote"></small>
+            </div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <h3>Included with Premium</h3>
+            <div class="mt-4 row g-3">
+              <div class="col-md-6 col-xl-3">
+                <div class="feature-card bg-light border rounded-3 p-4 h-100">
+                  <h4>Priority Visibility</h4>
+                  <p>Improve placement when clients browse relevant practice areas.</p>
+                </div>
+              </div>
+              <div class="col-md-6 col-xl-3">
+                <div class="feature-card bg-light border rounded-3 p-4 h-100">
+                  <h4>Request Priority</h4>
+                  <p>Keep new consultation opportunities easier to review and organize.</p>
+                </div>
+              </div>
+              <div class="col-md-6 col-xl-3">
+                <div class="feature-card bg-light border rounded-3 p-4 h-100">
+                  <h4>Performance Insights</h4>
+                  <p>See clearer service and client engagement summaries.</p>
+                </div>
+              </div>
+              <div class="col-md-6 col-xl-3">
+                <div class="feature-card bg-light border rounded-3 p-4 h-100">
+                  <h4>Profile Highlight</h4>
+                  <p>Present key experience and service information more prominently.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <h3>Plan comparison</h3>
+            <div class="ui-scroll-table mt-4">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Feature</th>
+                    <th>Standard</th>
+                    <th>Premium</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Client profile</td>
+                    <td>Included</td>
+                    <td>Included</td>
+                  </tr>
+                  <tr>
+                    <td>Consultation requests</td>
+                    <td>Standard</td>
+                    <td>Priority</td>
+                  </tr>
+                  <tr>
+                    <td>Performance insights</td>
+                    <td>Basic</td>
+                    <td>Advanced</td>
+                  </tr>
+                  <tr>
+                    <td>Profile visibility</td>
+                    <td>Standard</td>
+                    <td>Enhanced</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= Escrow ================= -->
+        <section class="page-view" id="lawyer-escrow">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Receive from Escrow</h1>
+            <p>Review available funds, pending releases and recent payment activity.</p>
+          </header>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="dark-card bg-dark text-white rounded-4 p-4 h-100">
+                <span class="eyebrow">AVAILABLE BALANCE</span>
+                <h2 id="escAvailable">–</h2>
+                <p>Released funds not yet paid out to you.</p>
+                <button
+                  type="button"
+                  class="mt-4 btn btn-dark law-btn fw-semibold rounded-3"
+                  id="withdrawBtn"
+                >
+                  Withdraw Funds
+                </button>
+                <small class="d-block mt-2" id="withdrawNote"></small>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="escPending">–</h3>
+                <p>Held in Escrow</p>
+                <small>Waiting for release by the Law Pulse team</small>
+              </div>
+            </div>
+            <div class="col-sm-6 col-md-4">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="escTotal">–</h3>
+                <p>Total Released</p>
+                <small>All escrow releases to you</small>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <h3>Recent Transactions</h3>
+            <div class="ui-scroll-table mt-3">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Reference</th>
+                    <th>Client</th>
+                    <th>Status</th>
+                    <th class="num">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="escBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <h3>How release works</h3>
+            <div class="timeline-list mt-4">
+              <div>
+                <b>1</b>
+                <span
+                  ><strong>Service starts</strong
+                  ><small
+                    >The payment remains in escrow while the legal service is being
+                    delivered.</small
+                  ></span
+                >
+              </div>
+              <div>
+                <b>2</b>
+                <span
+                  ><strong>Completion confirmed</strong
+                  ><small>The service reaches the required completion stage.</small></span
+                >
+              </div>
+              <div>
+                <b>3</b>
+                <span
+                  ><strong>Funds become available</strong
+                  ><small>The released amount moves to the available balance.</small></span
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= Lawyer: own profile + verification ================= -->
+        <section class="page-view" id="lawyer-profile">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>My Profile &amp; Verification</h1>
+            <p>
+              Complete your public profile and upload your bar association card to get verified.
+            </p>
+            <span class="case-chip" id="verifyChip">–</span>
+          </header>
+          <div class="dark-card hero-card bg-dark text-white rounded-4 p-4" id="verifyBanner">
+            <div>
+              <h2 id="verifyTitle">Verification</h2>
+              <p id="verifyText">Loading…</p>
+            </div>
+            <button
+              type="button"
+              class="btn btn-dark law-btn fw-semibold rounded-3"
+              id="verifySubmitBtn"
+            >
+              Submit for review
+            </button>
+          </div>
+          <div class="mt-4 row g-4">
+            <div class="col-lg-7">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <h3>Public profile</h3>
+                <div class="photo-editor mt-2">
+                  <!-- [html-validate-disable-next attribute-allowed-values: js/lawyer.js sets the photo] -->
+                  <img class="lawyer-profile-photo" id="lpPhoto" src="" alt="Your profile photo" />
+                  <div>
+                    <label class="btn btn-light border fw-semibold rounded-3 mb-0" for="lpPhotoFile"
+                      >Upload photo</label
+                    >
+                    <input
+                      class="visually-hidden"
+                      type="file"
+                      id="lpPhotoFile"
+                      accept=".png,.jpg,.jpeg"
+                    />
+                    <button type="button" class="btn btn-ghost btn-sm hidden" id="lpPhotoRemove">
+                      Remove
+                    </button>
+                    <p class="small text-secondary mb-0 mt-1">
+                      PNG or JPG, up to 2 MB. Shown on your public profile once you are verified.
+                    </p>
+                  </div>
+                </div>
+                <form class="row g-3 mt-1" id="lawyerProfileForm" novalidate>
+                  <div class="col-md-6">
+                    <label for="lpTitle">Professional title</label>
+                    <input
+                      type="text"
+                      class="form-control shadow-none"
+                      id="lpTitle"
+                      name="title"
+                      maxlength="120"
+                      placeholder="e.g. Corporate Lawyer"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label for="lpFee">Consultation fee (EGP)</label>
+                    <input
+                      class="form-control shadow-none"
+                      id="lpFee"
+                      name="consultationFee"
+                      type="number"
+                      min="1"
+                      step="0.01"
+                      placeholder="e.g. 750"
+                    />
+                  </div>
+                  <div class="col-12">
+                    <label for="lpBio">About you</label>
+                    <textarea
+                      class="form-control shadow-none"
+                      id="lpBio"
+                      name="bio"
+                      rows="4"
+                      maxlength="3000"
+                      placeholder="Your experience and how you help clients (at least 30 characters)"
+                    ></textarea>
+                  </div>
+                  <div class="col-12">
+                    <label>Practice areas (1 to 5)</label>
+                    <div
+                      class="practice-tags filter-tags"
+                      id="lpSpecs"
+                      role="group"
+                      aria-label="Practice areas"
+                    ></div>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="lpYears">Years of experience</label>
+                    <input
+                      class="form-control shadow-none"
+                      id="lpYears"
+                      name="yearsExperience"
+                      type="number"
+                      min="0"
+                      max="60"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label for="lpLanguages">Languages</label>
+                    <input
+                      type="text"
+                      class="form-control shadow-none"
+                      id="lpLanguages"
+                      name="languages"
+                      maxlength="120"
+                      placeholder="Arabic, English"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label for="lpLocation">Location</label>
+                    <input
+                      type="text"
+                      class="form-control shadow-none"
+                      id="lpLocation"
+                      name="location"
+                      maxlength="120"
+                      placeholder="Cairo, Egypt"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label for="lpMode">Consultations</label>
+                    <select class="form-control shadow-none" id="lpMode" name="consultationMode">
+                      <option value="BOTH">Online and in person</option>
+                      <option value="ONLINE">Online only</option>
+                      <option value="IN_PERSON">In person only</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="lpResponse">Response time</label>
+                    <input
+                      type="text"
+                      class="form-control shadow-none"
+                      id="lpResponse"
+                      name="responseTime"
+                      maxlength="60"
+                      placeholder="Within 24 hours"
+                    />
+                  </div>
+                  <div class="col-12">
+                    <button class="btn btn-dark law-btn fw-semibold rounded-3" type="submit">
+                      Save profile
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            <div class="col-lg-5">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <h3>Verification documents</h3>
+                <p class="text-secondary">
+                  Your bar association card is required. PDF, JPG or PNG, up to 10 MB. Only admins
+                  can see these files.
+                </p>
+                <div class="check-list mt-3" id="verifyChecklist"></div>
+                <div class="mt-3 d-flex gap-2 align-items-end flex-wrap">
+                  <div>
+                    <label for="vdType">Type</label>
+                    <select class="form-control shadow-none" id="vdType">
+                      <option value="BAR_CARD">Bar association card</option>
+                      <option value="NATIONAL_ID">National ID</option>
+                      <option value="OTHER">Other</option>
+                    </select>
+                  </div>
+                  <label class="btn btn-light border fw-semibold rounded-3 mb-0" for="vdFile"
+                    >Choose file &amp; upload</label
+                  >
+                  <input
+                    class="visually-hidden"
+                    type="file"
+                    id="vdFile"
+                    accept=".pdf,.png,.jpg,.jpeg"
+                  />
+                </div>
+                <div class="schedule-list mt-4" id="verifyDocs"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= AI tools (clients and lawyers) ================= -->
+        <section class="page-view" id="ai-tools">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>AI Legal Tools</h1>
+            <p>Find key legal details in a text and search the Law Pulse knowledge base.</p>
+            <span class="case-chip">Not legal advice</span>
+          </header>
+          <div class="support-note bg-dark text-white rounded-3 p-3 mb-4" id="aiNotice">
+            <strong>Automated tools</strong>
+            <span>Results can be incomplete or wrong. Always confirm with a licensed lawyer.</span>
+          </div>
+          <div class="row g-4">
+            <div class="col-lg-6">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <h3>Document Analyzer</h3>
+                <p class="text-secondary">
+                  Paste contract or court text to find dates, amounts, laws, courts and case
+                  numbers. The text itself is not stored.
+                </p>
+                <form class="mt-3" id="nerForm" novalidate>
+                  <label for="nerText">Text (Arabic or English)</label>
+                  <textarea
+                    class="form-control shadow-none"
+                    id="nerText"
+                    name="text"
+                    rows="7"
+                    maxlength="20000"
+                    placeholder="Paste text here…"
+                  ></textarea>
+                  <button class="mt-3 btn btn-dark law-btn fw-semibold rounded-3" type="submit">
+                    Analyze
+                  </button>
+                </form>
+                <div class="mt-4" id="nerResult" aria-live="polite"></div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <h3>Smart Search</h3>
+                <p class="text-secondary">
+                  Search the FAQ and the legal resources the Law Pulse team has enabled.
+                </p>
+                <form class="mt-3 d-flex gap-2" id="searchForm" novalidate>
+                  <label class="visually-hidden" for="searchQuery">Search</label>
+                  <input
+                    type="text"
+                    class="form-control shadow-none"
+                    id="searchQuery"
+                    name="query"
+                    maxlength="500"
+                    placeholder="e.g. how does escrow work"
+                  />
+                  <button class="btn btn-dark law-btn fw-semibold rounded-3" type="submit">
+                    Search
+                  </button>
+                </form>
+                <div class="mt-4 schedule-list" id="searchResult" aria-live="polite"></div>
+                <h4 class="mt-4">Recent searches</h4>
+                <div class="practice-tags" id="searchHistory"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= ADMIN (same shell + components as the Lawyer portal) ================= -->
+        <!-- toolbar shown above every admin page -->
+        <div class="admin-toolbar bg-white rounded-4 p-3 mb-4 hidden" id="adminToolbar">
+          <label class="visually-hidden" for="adminSearch">Search</label>
+          <input
+            type="text"
+            class="form-control search-bar shadow-none"
+            id="adminSearch"
+            placeholder="Filter this table, or type “lawyers”, “payments”… and press Enter"
+            autocomplete="off"
+          />
+          <button
+            type="button"
+            class="btn btn-light border fw-semibold rounded-3 notif-btn"
+            id="notifBtn"
+            aria-label="Notifications"
+          >
+            <i data-lucide="bell" class="ic"></i><span class="nav-count" id="notifCount">0</span>
+          </button>
+        </div>
+
+        <!-- ---------- Admin: overview ---------- -->
+        <section class="page-view" id="admin-overview">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Admin Dashboard</h1>
+            <p>Platform activity at a glance.</p>
+            <span class="case-chip">Admin</span>
+          </header>
+          <div class="dark-card hero-card bg-dark text-white rounded-4 p-4">
+            <div>
+              <h2>Welcome back, <span id="adminWelcomeName">Admin</span></h2>
+              <p>Review new lawyers, handle complaints and release escrow payments.</p>
+            </div>
+            <a class="btn btn-dark law-btn fw-semibold rounded-3" href="#admin-lawyers"
+              >Review Lawyers</a
+            >
+          </div>
+          <div class="dashboard-stats row g-3">
+            <div class="col-6 col-lg-3">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="aStatLawyers">–</h3>
+                <p>Approved Lawyers</p>
+                <small>Verified bar cards</small>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="aStatPending">–</h3>
+                <p>Pending Requests</p>
+                <small>Waiting for review</small>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="aStatClients">–</h3>
+                <p>Active Clients</p>
+                <small>Accounts in good standing</small>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="aStatComplaints">–</h3>
+                <p>Open Complaints</p>
+                <small>Not resolved yet</small>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 row g-4">
+            <div class="col-lg-7">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <h3>New sign-ups</h3>
+                <p class="text-secondary">Last 7 days</p>
+                <div class="barchart" id="aSignups"></div>
+              </div>
+            </div>
+            <div class="col-lg-5">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <h3>Needs attention</h3>
+                <div class="schedule-list mt-4" id="aAttention"></div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <h3>Quick Actions</h3>
+            <div class="mt-4 row g-3">
+              <div class="col-md-4">
+                <a
+                  class="action-card bg-dark text-white rounded-3 p-4 h-100 text-decoration-none"
+                  href="#admin-lawyers"
+                  ><strong>Review Lawyers</strong
+                  ><span>Approve or reject bar association cards →</span></a
+                >
+              </div>
+              <div class="col-md-4">
+                <a
+                  class="action-card bg-dark text-white rounded-3 p-4 h-100 text-decoration-none"
+                  href="#admin-complaints"
+                  ><strong>Handle Complaints</strong
+                  ><span>Assign handlers and resolve issues →</span></a
+                >
+              </div>
+              <div class="col-md-4">
+                <a
+                  class="action-card bg-dark text-white rounded-3 p-4 h-100 text-decoration-none"
+                  href="#admin-payments"
+                  ><strong>Release Escrow</strong><span>Release held payments to lawyers →</span></a
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------- Admin: lawyer management ---------- -->
+        <section class="page-view" id="admin-lawyers">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Lawyer Management</h1>
+            <p>Review registration requests and bar association cards, then approve or reject.</p>
+          </header>
+          <div class="bg-white rounded-4 p-4">
+            <div class="section-title-row">
+              <div class="tabs" id="lawyerTabs" role="tablist">
+                <button type="button" class="active" data-tab="pending">Pending</button>
+                <button type="button" data-tab="approved">Approved</button>
+                <button type="button" data-tab="rejected">Rejected</button>
+              </div>
+            </div>
+            <div class="ui-scroll-table mt-3">
+              <table class="data-table" data-filterable>
+                <thead>
+                  <tr>
+                    <th>Lawyer</th>
+                    <th>Bar email</th>
+                    <th>Age</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="aLawyersBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <div class="section-title-row">
+              <div>
+                <h3>Practice areas</h3>
+                <p class="text-secondary">
+                  The specializations lawyers can choose. One that lawyers still use can be renamed
+                  but not deleted.
+                </p>
+              </div>
+              <button
+                type="button"
+                class="btn btn-dark law-btn fw-semibold rounded-3"
+                id="addSpecBtn"
+              >
+                <i data-lucide="plus" class="ic"></i>Add practice area
+              </button>
+            </div>
+            <div class="ui-scroll-table mt-3">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Slug</th>
+                    <th>Lawyers</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="aSpecsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------- Admin: client management ---------- -->
+        <section class="page-view" id="admin-clients">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Client Management</h1>
+            <p>View accounts and suspend those that break the rules.</p>
+          </header>
+          <div class="bg-white rounded-4 p-4">
+            <div class="ui-scroll-table">
+              <table class="data-table" data-filterable>
+                <thead>
+                  <tr>
+                    <th>Client</th>
+                    <th class="num">Requests</th>
+                    <th>Status</th>
+                    <th>Active / Delete</th>
+                  </tr>
+                </thead>
+                <tbody id="aClientsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------- Admin: complaints ---------- -->
+        <section class="page-view" id="admin-complaints">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Complaints Management</h1>
+            <p>Assign a handler to each complaint and mark it resolved when done.</p>
+          </header>
+          <div class="bg-white rounded-4 p-4">
+            <div class="ui-scroll-table">
+              <table class="data-table" data-filterable>
+                <thead>
+                  <tr>
+                    <th>Ref</th>
+                    <th>Subject</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Assigned to</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="aComplaintsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------- Admin: reviews moderation ---------- -->
+        <section class="page-view" id="admin-reviews">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Reviews Moderation</h1>
+            <p>
+              Check reviews that lawyers reported. Hide a review that breaks the rules, or keep it
+              and close the report.
+            </p>
+          </header>
+          <div class="bg-white rounded-4 p-4">
+            <div class="section-title-row">
+              <div class="tabs" id="reviewTabs" role="tablist">
+                <button type="button" class="active" data-tab="reported">Reported</button>
+                <button type="button" data-tab="all">All</button>
+                <button type="button" data-tab="hidden">Hidden</button>
+              </div>
+            </div>
+            <div class="ui-scroll-table mt-3">
+              <table class="data-table" data-filterable>
+                <thead>
+                  <tr>
+                    <th>Review</th>
+                    <th>Lawyer</th>
+                    <th>Client</th>
+                    <th>Report</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="aReviewsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------- Admin: payments ---------- -->
+        <section class="page-view" id="admin-payments">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>Payments &amp; Escrow</h1>
+            <p>Monitor payments and release held funds to lawyers.</p>
+          </header>
+          <div class="dashboard-stats row g-3">
+            <div class="col-6 col-lg-3">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="aPayReleased">–</h3>
+                <p>Total Released</p>
+                <small>Paid out to lawyers</small>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="aPayHeld">–</h3>
+                <p>Held</p>
+                <small>Ready to release</small>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="aPayService">–</h3>
+                <p>In Service</p>
+                <small>Service in progress</small>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="aPayDispute">–</h3>
+                <p>In Dispute</p>
+                <small>Linked to a complaint</small>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 bg-white rounded-4 p-4">
+            <h3>Escrow transactions</h3>
+            <div class="ui-scroll-table mt-3">
+              <table class="data-table" data-filterable>
+                <thead>
+                  <tr>
+                    <th>Reference</th>
+                    <th>Client</th>
+                    <th>Lawyer</th>
+                    <th class="num">Amount</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="aPaymentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------- Admin: AI & legal resources ---------- -->
+        <section class="page-view" id="admin-ai">
+          <header class="page-header bg-white rounded-4 p-4 mb-4">
+            <h1>AI &amp; Legal Resources</h1>
+            <p>Manage the sources the AI uses and review how the tools are used.</p>
+          </header>
+          <div class="dashboard-stats row g-3">
+            <div class="col-6 col-lg-3">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="aiStatTotal">–</h3>
+                <p>AI Requests</p>
+                <small>Last 30 days</small>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="aiStatNer">–</h3>
+                <p>Documents Analyzed</p>
+                <small>Last 30 days</small>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="aiStatSearch">–</h3>
+                <p>Research Queries</p>
+                <small>Last 30 days</small>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+                <h3 class="gold-text fw-bold" id="aiStatFailed">–</h3>
+                <p>Failed Requests</p>
+                <small id="aiStatProvider">All time</small>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 row g-4">
+            <div class="col-lg-7">
+              <div class="bg-white rounded-4 p-4 h-100">
+                <div class="section-title-row">
+                  <div>
+                    <h3>Legal resources</h3>
+                    <p class="text-secondary">Turn a source on or off for the AI.</p>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-dark law-btn fw-semibold rounded-3"
+                    id="addResourceBtn"
+                  >
+                    <i data-lucide="plus" class="ic"></i>Add resource
+                  </button>
+                </div>
+                <div class="ui-scroll-table mt-3">
+                  <table class="data-table" data-filterable>
+                    <thead>
+                      <tr>
+                        <th>Resource</th>
+                        <th>Type</th>
+                        <th>Enabled</th>
+                      </tr>
+                    </thead>
+                    <tbody id="aResourcesBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-5">
+              <div class="rating-bars bg-white rounded-4 p-4 h-100">
+                <h3>Tool usage</h3>
+                <p class="text-secondary">Share of requests</p>
+                <div id="aiUsage"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ================= Footer ================= -->
+      <footer class="footer mt-5">
+        <div class="container-fluid px-4">
+          <div class="row align-items-center">
+            <div class="col-md-4 text-center text-md-start">
+              <img alt="Law Pulse" class="footer-logo" src="./logo (3).png" />
+            </div>
+            <nav
+              class="col-md-4 text-center my-3 footer-links"
+              id="footerLinks"
+              aria-label="Footer"
+            ></nav>
+            <div class="col-md-4 text-center text-md-end">
+              <p class="mb-0">© 2026 Law Pulse</p>
+              <small>Your Case. Our Pulse.</small>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ============ 4) MODAL ROOT ============ -->
+    <div id="modalRoot"></div>
+
+    <!-- =====================================================================
+         5) TEMPLATES (inert until the code in js/ clones them)
+         ===================================================================== -->
+
+    <!-- ---------- shared pieces ---------- -->
+    <template id="t-toast">
+      <div class="toast"><i data-lucide="check" class="ic"></i></div>
+    </template>
+
+    <template id="t-modal">
+      <div class="modal"><div class="box"></div></div>
+    </template>
+
+    <template id="t-who">
+      <div class="who">
+        <div class="avatar" data-slot="avatar"></div>
+        <div><b data-slot="name"></b><small data-slot="sub"></small></div>
+      </div>
+    </template>
+
+    <!-- ---------- client: lawyer directory card ---------- -->
+    <template id="t-directory-card">
+      <div class="col-sm-6 col-xl-4 lawyer-item">
+        <div class="lawyer-card compact card border-0 shadow-sm rounded-4 h-100 text-center">
+          <!-- [html-validate-disable-next element-required-attributes: template, js/directory.js sets src] -->
+          <img data-slot="photo" alt="" loading="lazy" />
+          <!-- [html-validate-disable-next empty-heading: template, js/directory.js fills the name] -->
+          <h5 data-slot="name"></h5>
+          <span class="law-badge" data-slot="title"></span>
+          <p class="lawyer-location">📍 <span data-slot="location">Egypt</span></p>
+          <button
+            class="btn btn-dark law-btn fw-semibold rounded-3 w-100"
+            type="button"
+            data-slot="view"
+          >
+            View Profile
+          </button>
+        </div>
+      </div>
+    </template>
+
+    <!-- ---------- modals ---------- -->
+
+    <template id="t-modal-card">
+      <h3 class="x-mb-12">Bar association card</h3>
+      <div data-slot="who"></div>
+      <div class="cardimg x-my-16">
+        <i data-lucide="id-card" class="ic lg"></i>Uploaded card preview
+      </div>
+      <div class="grid2 x-mb-16">
+        <div>
+          <small class="x-muted">Age</small>
+          <div><b data-slot="age"></b></div>
+        </div>
+        <div>
+          <small class="x-muted">Submitted</small>
+          <div><b data-slot="date"></b></div>
+        </div>
+      </div>
+      <div class="x-actions">
+        <button type="button" class="btn btn-ghost" data-slot="close">Close</button>
+        <button type="button" class="btn btn-bad" data-slot="reject">Reject</button>
+        <button type="button" class="btn btn-primary" data-slot="accept">Accept</button>
+      </div>
+    </template>
+
+    <template id="t-modal-suspend">
+      <!-- [html-validate-disable-next empty-heading: template, js/admin.js fills the title] -->
+      <h3 data-slot="title"></h3>
+      <p class="x-modal-p2">The client will not be able to log in or send requests.</p>
+      <div class="field">
+        <label>Reason</label>
+        <textarea class="x-textarea-sm" placeholder="e.g. Violation of terms"></textarea>
+      </div>
+      <div class="x-actions">
+        <button type="button" class="btn btn-ghost" data-slot="cancel">Cancel</button>
+        <button type="button" class="btn btn-bad" data-slot="suspend">
+          <i data-lucide="ban" class="ic sm"></i>Suspend
+        </button>
+      </div>
+    </template>
+  </body>
+</html>

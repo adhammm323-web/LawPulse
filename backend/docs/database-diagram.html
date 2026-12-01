@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Law Pulse database - law_pulse_v2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: system-ui, Segoe UI, Arial, sans-serif; margin: 0; background: #f4f1ea; color: #1b1b1b; }
+  header { background: #0a0a0a; color: #fff; padding: 22px 32px; }
+  header h1 { margin: 0; font-size: 24px; } header p { margin: 6px 0 0; color: #c59b27; }
+  main { padding: 24px 32px; }
+  section { background: #fff; border-radius: 14px; padding: 20px 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  h2 { margin-top: 0; font-size: 19px; }
+  .diagram { overflow: auto; max-height: 80vh; } .diagram svg { max-width: none !important; }
+  .zoom { margin-bottom: 10px; font-size: 14px; } .zoom button { margin-left: 6px; padding: 5px 12px; border: 1px solid #c99b18; background: #fff; border-radius: 8px; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #eee; } th { background: #faf7f0; }
+  details { border-bottom: 1px solid #eee; padding: 8px 0; } summary { cursor: pointer; }
+  .muted { color: #777; font-size: 13px; margin-left: 6px; }
+  .stats { display: flex; gap: 24px; flex-wrap: wrap; } .stats b { font-size: 26px; color: #98751d; display: block; }
+  input { padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; width: 260px; margin-bottom: 10px; }
+</style></head>
+<body>
+<header><h1>Law Pulse database: law_pulse_v2</h1><p>Read live from MySQL information_schema on 29/11/2026, 05:24:07</p></header>
+<main>
+<section class="stats"><div><b>29</b>tables</div><div><b>53</b>relations (foreign keys)</div><div><b>355</b>rows in total</div></section>
+<section><h2>Relationship diagram</h2><p class="muted">Keys only (PK = primary key, FK = foreign key). ||--o{ = one-to-many, ||--o| = one-to-one, |o = optional. Scroll sideways to see all of it.</p>
+<div class="zoom">Zoom <button data-z="fit">Fit to page</button><button data-z="0.6">60%</button><button data-z="1">100%</button><button data-z="1.5">150%</button></div>
+<div class="diagram"><pre class="mermaid">
+erDiagram
+  ai_document_analyses {
+    int id PK
+    int userId FK
+    int documentId FK
+  }
+  ai_search_history {
+    int id PK
+    int userId FK
+  }
+  appointments {
+    int id PK
+    int clientId FK
+    int lawyerId FK
+    int caseId FK
+    int consultationId FK
+  }
+  audit_logs {
+    int id PK
+    int actorId FK
+  }
+  case_updates {
+    int id PK
+    int caseId FK
+    int authorId FK
+  }
+  cases {
+    int id PK
+    int consultationId FK
+    int clientId FK
+    int lawyerId FK
+  }
+  client_profiles {
+    int userId PK,FK
+  }
+  complaint_responses {
+    int id PK
+    int complaintId FK
+    int adminId FK
+  }
+  complaints {
+    int id PK
+    int userId FK
+    int assignedAdminId FK
+    int relatedConsultationId FK
+    int relatedPaymentId FK
+  }
+  consultations {
+    int id PK
+    int clientId FK
+    int lawyerId FK
+  }
+  contact_messages {
+    int id PK
+    int userId FK
+    int handledById FK
+  }
+  conversations {
+    int id PK
+    int clientId FK
+    int lawyerId FK
+    int consultationId FK
+  }
+  documents {
+    int id PK
+    int ownerId FK
+    int consultationId FK
+    int caseId FK
+  }
+  escrow_transactions {
+    int id PK
+    int lawyerId FK
+    int paymentId FK
+    int payoutId FK
+    int createdById FK
+  }
+  faqs {
+    int id PK
+    int createdById FK
+  }
+  lawyer_availability {
+    int id PK
+    int lawyerId FK
+  }
+  lawyer_profiles {
+    int userId PK,FK
+    int reviewedById FK
+  }
+  lawyer_specializations {
+    int lawyerId PK,FK
+    int specializationId PK,FK
+  }
+  legal_resources {
+    int id PK
+  }
+  messages {
+    int id PK
+    int conversationId FK
+    int senderId FK
+  }
+  notifications {
+    int id PK
+    int userId FK
+  }
+  payments {
+    int id PK
+    int clientId FK
+    int lawyerId FK
+    int consultationId FK
+  }
+  payouts {
+    int id PK
+    int lawyerId FK
+  }
+  refresh_tokens {
+    int id PK
+    int userId FK
+    int replacedById FK
+  }
+  reviews {
+    int id PK
+    int consultationId FK
+    int clientId FK
+    int lawyerId FK
+  }
+  specializations {
+    int id PK
+  }
+  users {
+    int id PK
+  }
+  verification_documents {
+    int id PK
+    int lawyerId FK
+  }
+  webhook_events {
+    int id PK
+  }
+  documents |o--o{ ai_document_analyses : "documentId"
+  users ||--o{ ai_document_analyses : "userId"
+  users ||--o{ ai_search_history : "userId"
+  cases |o--o{ appointments : "caseId"
+  client_profiles ||--o{ appointments : "clientId"
+  consultations |o--o{ appointments : "consultationId"
+  lawyer_profiles ||--o{ appointments : "lawyerId"
+  users |o--o{ audit_logs : "actorId"
+  users ||--o{ case_updates : "authorId"
+  cases ||--o{ case_updates : "caseId"
+  client_profiles ||--o{ cases : "clientId"
+  consultations |o--o| cases : "consultationId"
+  lawyer_profiles ||--o{ cases : "lawyerId"
+  users ||--o| client_profiles : "userId"
+  users ||--o{ complaint_responses : "adminId"
+  complaints ||--o{ complaint_responses : "complaintId"
+  users |o--o{ complaints : "assignedAdminId"
+  consultations |o--o{ complaints : "relatedConsultationId"
+  payments |o--o{ complaints : "relatedPaymentId"
+  users ||--o{ complaints : "userId"
+  client_profiles ||--o{ consultations : "clientId"
+  lawyer_profiles ||--o{ consultations : "lawyerId"
+  users |o--o{ contact_messages : "handledById"
+  users |o--o{ contact_messages : "userId"
+  client_profiles ||--o{ conversations : "clientId"
+  consultations |o--o{ conversations : "consultationId"
+  lawyer_profiles ||--o{ conversations : "lawyerId"
+  cases |o--o{ documents : "caseId"
+  consultations |o--o{ documents : "consultationId"
+  users ||--o{ documents : "ownerId"
+  users |o--o{ escrow_transactions : "createdById"
+  lawyer_profiles ||--o{ escrow_transactions : "lawyerId"
+  payments |o--o{ escrow_transactions : "paymentId"
+  payouts |o--o{ escrow_transactions : "payoutId"
+  users |o--o{ faqs : "createdById"
+  lawyer_profiles ||--o{ lawyer_availability : "lawyerId"
+  users |o--o{ lawyer_profiles : "reviewedById"
+  users ||--o| lawyer_profiles : "userId"
+  lawyer_profiles ||--o{ lawyer_specializations : "lawyerId"
+  specializations ||--o{ lawyer_specializations : "specializationId"
+  conversations ||--o{ messages : "conversationId"
+  users ||--o{ messages : "senderId"
+  users ||--o{ notifications : "userId"
+  client_profiles ||--o{ payments : "clientId"
+  consultations |o--o{ payments : "consultationId"
+  lawyer_profiles ||--o{ payments : "lawyerId"
+  lawyer_profiles ||--o{ payouts : "lawyerId"
+  refresh_tokens |o--o| refresh_tokens : "replacedById"
+  users ||--o{ refresh_tokens : "userId"
+  client_profiles ||--o{ reviews : "clientId"
+  consultations ||--o| reviews : "consultationId"
+  lawyer_profiles ||--o{ reviews : "lawyerId"
+  lawyer_profiles ||--o{ verification_documents : "lawyerId"
+</pre></div></section>
+<section><h2>All relations</h2><input id="q" placeholder="Filter, e.g. consultations" oninput="for (const r of document.querySelectorAll('#rels tr:not(:first-child)')) r.style.display = r.textContent.toLowerCase().includes(this.value.toLowerCase()) ? '' : 'none'">
+<table id="rels"><tr><th>Column</th><th></th><th>Points to</th><th>Type</th><th>On delete</th></tr>
+<tr><td>ai_document_analyses.<b>documentId</b></td><td>→</td><td>documents.id</td><td>one-to-many (optional)</td><td>SET NULL</td></tr>
+<tr><td>ai_document_analyses.<b>userId</b></td><td>→</td><td>users.id</td><td>one-to-many</td><td>CASCADE</td></tr>
+<tr><td>ai_search_history.<b>userId</b></td><td>→</td><td>users.id</td><td>one-to-many</td><td>CASCADE</td></tr>
+<tr><td>appointments.<b>caseId</b></td><td>→</td><td>cases.id</td><td>one-to-many (optional)</td><td>SET NULL</td></tr>
+<tr><td>appointments.<b>clientId</b></td><td>→</td><td>client_profiles.userId</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>appointments.<b>consultationId</b></td><td>→</td><td>consultations.id</td><td>one-to-many (optional)</td><td>SET NULL</td></tr>
+<tr><td>appointments.<b>lawyerId</b></td><td>→</td><td>lawyer_profiles.userId</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>audit_logs.<b>actorId</b></td><td>→</td><td>users.id</td><td>one-to-many (optional)</td><td>RESTRICT</td></tr>
+<tr><td>case_updates.<b>authorId</b></td><td>→</td><td>users.id</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>case_updates.<b>caseId</b></td><td>→</td><td>cases.id</td><td>one-to-many</td><td>CASCADE</td></tr>
+<tr><td>cases.<b>clientId</b></td><td>→</td><td>client_profiles.userId</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>cases.<b>consultationId</b></td><td>→</td><td>consultations.id</td><td>one-to-one (optional)</td><td>RESTRICT</td></tr>
+<tr><td>cases.<b>lawyerId</b></td><td>→</td><td>lawyer_profiles.userId</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>client_profiles.<b>userId</b></td><td>→</td><td>users.id</td><td>one-to-one</td><td>CASCADE</td></tr>
+<tr><td>complaint_responses.<b>adminId</b></td><td>→</td><td>users.id</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>complaint_responses.<b>complaintId</b></td><td>→</td><td>complaints.id</td><td>one-to-many</td><td>CASCADE</td></tr>
+<tr><td>complaints.<b>assignedAdminId</b></td><td>→</td><td>users.id</td><td>one-to-many (optional)</td><td>SET NULL</td></tr>
+<tr><td>complaints.<b>relatedConsultationId</b></td><td>→</td><td>consultations.id</td><td>one-to-many (optional)</td><td>SET NULL</td></tr>
+<tr><td>complaints.<b>relatedPaymentId</b></td><td>→</td><td>payments.id</td><td>one-to-many (optional)</td><td>SET NULL</td></tr>
+<tr><td>complaints.<b>userId</b></td><td>→</td><td>users.id</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>consultations.<b>clientId</b></td><td>→</td><td>client_profiles.userId</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>consultations.<b>lawyerId</b></td><td>→</td><td>lawyer_profiles.userId</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>contact_messages.<b>handledById</b></td><td>→</td><td>users.id</td><td>one-to-many (optional)</td><td>SET NULL</td></tr>
+<tr><td>contact_messages.<b>userId</b></td><td>→</td><td>users.id</td><td>one-to-many (optional)</td><td>SET NULL</td></tr>
+<tr><td>conversations.<b>clientId</b></td><td>→</td><td>client_profiles.userId</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>conversations.<b>consultationId</b></td><td>→</td><td>consultations.id</td><td>one-to-many (optional)</td><td>SET NULL</td></tr>
+<tr><td>conversations.<b>lawyerId</b></td><td>→</td><td>lawyer_profiles.userId</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>documents.<b>caseId</b></td><td>→</td><td>cases.id</td><td>one-to-many (optional)</td><td>SET NULL</td></tr>
+<tr><td>documents.<b>consultationId</b></td><td>→</td><td>consultations.id</td><td>one-to-many (optional)</td><td>SET NULL</td></tr>
+<tr><td>documents.<b>ownerId</b></td><td>→</td><td>users.id</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>escrow_transactions.<b>createdById</b></td><td>→</td><td>users.id</td><td>one-to-many (optional)</td><td>RESTRICT</td></tr>
+<tr><td>escrow_transactions.<b>lawyerId</b></td><td>→</td><td>lawyer_profiles.userId</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>escrow_transactions.<b>paymentId</b></td><td>→</td><td>payments.id</td><td>one-to-many (optional)</td><td>RESTRICT</td></tr>
+<tr><td>escrow_transactions.<b>payoutId</b></td><td>→</td><td>payouts.id</td><td>one-to-many (optional)</td><td>RESTRICT</td></tr>
+<tr><td>faqs.<b>createdById</b></td><td>→</td><td>users.id</td><td>one-to-many (optional)</td><td>SET NULL</td></tr>
+<tr><td>lawyer_availability.<b>lawyerId</b></td><td>→</td><td>lawyer_profiles.userId</td><td>one-to-many</td><td>CASCADE</td></tr>
+<tr><td>lawyer_profiles.<b>reviewedById</b></td><td>→</td><td>users.id</td><td>one-to-many (optional)</td><td>SET NULL</td></tr>
+<tr><td>lawyer_profiles.<b>userId</b></td><td>→</td><td>users.id</td><td>one-to-one</td><td>CASCADE</td></tr>
+<tr><td>lawyer_specializations.<b>lawyerId</b></td><td>→</td><td>lawyer_profiles.userId</td><td>one-to-one</td><td>CASCADE</td></tr>
+<tr><td>lawyer_specializations.<b>specializationId</b></td><td>→</td><td>specializations.id</td><td>one-to-one</td><td>CASCADE</td></tr>
+<tr><td>messages.<b>conversationId</b></td><td>→</td><td>conversations.id</td><td>one-to-many</td><td>CASCADE</td></tr>
+<tr><td>messages.<b>senderId</b></td><td>→</td><td>users.id</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>notifications.<b>userId</b></td><td>→</td><td>users.id</td><td>one-to-many</td><td>CASCADE</td></tr>
+<tr><td>payments.<b>clientId</b></td><td>→</td><td>client_profiles.userId</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>payments.<b>consultationId</b></td><td>→</td><td>consultations.id</td><td>one-to-many (optional)</td><td>RESTRICT</td></tr>
+<tr><td>payments.<b>lawyerId</b></td><td>→</td><td>lawyer_profiles.userId</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>payouts.<b>lawyerId</b></td><td>→</td><td>lawyer_profiles.userId</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>refresh_tokens.<b>replacedById</b></td><td>→</td><td>refresh_tokens.id</td><td>one-to-one (optional)</td><td>SET NULL</td></tr>
+<tr><td>refresh_tokens.<b>userId</b></td><td>→</td><td>users.id</td><td>one-to-many</td><td>CASCADE</td></tr>
+<tr><td>reviews.<b>clientId</b></td><td>→</td><td>client_profiles.userId</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>reviews.<b>consultationId</b></td><td>→</td><td>consultations.id</td><td>one-to-one</td><td>RESTRICT</td></tr>
+<tr><td>reviews.<b>lawyerId</b></td><td>→</td><td>lawyer_profiles.userId</td><td>one-to-many</td><td>RESTRICT</td></tr>
+<tr><td>verification_documents.<b>lawyerId</b></td><td>→</td><td>lawyer_profiles.userId</td><td>one-to-many</td><td>CASCADE</td></tr>
+</table></section>
+<section><h2>Tables and columns</h2><details><summary><b>ai_document_analyses</b> <span class="muted">0 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>userId</td><td>int</td><td></td><td>FK → users</td></tr><tr><td>documentId</td><td>int</td><td>yes</td><td>FK → documents</td></tr><tr><td>inputSha256</td><td>char(64)</td><td></td><td></td></tr><tr><td>inputChars</td><td>int</td><td></td><td></td></tr><tr><td>entities</td><td>json</td><td>yes</td><td></td></tr><tr><td>provider</td><td>varchar(40)</td><td></td><td></td></tr><tr><td>latencyMs</td><td>int</td><td>yes</td><td></td></tr><tr><td>status</td><td>enum('SUCCEEDED','FAILED')</td><td></td><td></td></tr><tr><td>errorCode</td><td>varchar(60)</td><td>yes</td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>ai_search_history</b> <span class="muted">1 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>userId</td><td>int</td><td></td><td>FK → users</td></tr><tr><td>query</td><td>varchar(1000)</td><td></td><td></td></tr><tr><td>resultCount</td><td>int</td><td></td><td></td></tr><tr><td>results</td><td>json</td><td>yes</td><td></td></tr><tr><td>provider</td><td>varchar(40)</td><td></td><td></td></tr><tr><td>latencyMs</td><td>int</td><td>yes</td><td></td></tr><tr><td>status</td><td>enum('SUCCEEDED','FAILED')</td><td></td><td></td></tr><tr><td>errorCode</td><td>varchar(60)</td><td>yes</td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>appointments</b> <span class="muted">4 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>clientId</td><td>int</td><td></td><td>FK → client_profiles</td></tr><tr><td>lawyerId</td><td>int</td><td></td><td>FK → lawyer_profiles</td></tr><tr><td>caseId</td><td>int</td><td>yes</td><td>FK → cases</td></tr><tr><td>consultationId</td><td>int</td><td>yes</td><td>FK → consultations</td></tr><tr><td>label</td><td>varchar(120)</td><td></td><td></td></tr><tr><td>startsAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>endsAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>mode</td><td>enum('ONLINE','IN_PERSON','BOTH')</td><td></td><td></td></tr><tr><td>status</td><td>enum('SCHEDULED','COMPLETED','CANCELLED','NO_SHOW')</td><td></td><td></td></tr><tr><td>cancelReason</td><td>varchar(300)</td><td>yes</td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>updatedAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>audit_logs</b> <span class="muted">10 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>actorId</td><td>int</td><td>yes</td><td>FK → users</td></tr><tr><td>action</td><td>varchar(60)</td><td></td><td></td></tr><tr><td>entityType</td><td>varchar(40)</td><td></td><td></td></tr><tr><td>entityId</td><td>varchar(40)</td><td></td><td></td></tr><tr><td>before</td><td>json</td><td>yes</td><td></td></tr><tr><td>after</td><td>json</td><td>yes</td><td></td></tr><tr><td>ip</td><td>varchar(45)</td><td>yes</td><td></td></tr><tr><td>requestId</td><td>char(36)</td><td>yes</td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>case_updates</b> <span class="muted">2 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>caseId</td><td>int</td><td></td><td>FK → cases</td></tr><tr><td>authorId</td><td>int</td><td></td><td>FK → users</td></tr><tr><td>note</td><td>varchar(1000)</td><td></td><td></td></tr><tr><td>visibleToClient</td><td>tinyint(1)</td><td></td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>cases</b> <span class="muted">3 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>consultationId</td><td>int</td><td>yes</td><td>FK → consultations, UNIQUE</td></tr><tr><td>clientId</td><td>int</td><td></td><td>FK → client_profiles</td></tr><tr><td>lawyerId</td><td>int</td><td></td><td>FK → lawyer_profiles</td></tr><tr><td>title</td><td>varchar(120)</td><td></td><td></td></tr><tr><td>status</td><td>enum('OPEN','IN_PROGRESS','UNDER_REVIEW','CLOSED')</td><td></td><td></td></tr><tr><td>nextAction</td><td>varchar(120)</td><td>yes</td><td></td></tr><tr><td>dueDate</td><td>date</td><td>yes</td><td></td></tr><tr><td>closedAt</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>updatedAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>client_profiles</b> <span class="muted">4 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>userId</td><td>int</td><td></td><td>PK, FK → users</td></tr><tr><td>city</td><td>varchar(80)</td><td>yes</td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>updatedAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>complaint_responses</b> <span class="muted">0 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>complaintId</td><td>int</td><td></td><td>FK → complaints</td></tr><tr><td>adminId</td><td>int</td><td></td><td>FK → users</td></tr><tr><td>message</td><td>varchar(2000)</td><td></td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>complaints</b> <span class="muted">3 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>ref</td><td>varchar(20)</td><td>yes</td><td>UNIQUE</td></tr><tr><td>userId</td><td>int</td><td></td><td>FK → users</td></tr><tr><td>subject</td><td>varchar(100)</td><td></td><td></td></tr><tr><td>category</td><td>enum('PLATFORM_ISSUE','CONSULTATION','PAYMENT_ESCROW','LAWYER_SERVICE','SUGGESTION')</td><td></td><td></td></tr><tr><td>details</td><td>varchar(2000)</td><td></td><td></td></tr><tr><td>status</td><td>enum('OPEN','IN_REVIEW','RESOLVED','REJECTED')</td><td></td><td></td></tr><tr><td>handlerTeam</td><td>enum('SUPPORT','TECH','PAYMENTS','LEGAL_REVIEW')</td><td>yes</td><td></td></tr><tr><td>assignedAdminId</td><td>int</td><td>yes</td><td>FK → users</td></tr><tr><td>relatedConsultationId</td><td>int</td><td>yes</td><td>FK → consultations</td></tr><tr><td>relatedPaymentId</td><td>int</td><td>yes</td><td>FK → payments</td></tr><tr><td>resolvedAt</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>updatedAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>consultations</b> <span class="muted">8 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>clientId</td><td>int</td><td></td><td>FK → client_profiles</td></tr><tr><td>lawyerId</td><td>int</td><td></td><td>FK → lawyer_profiles</td></tr><tr><td>issueType</td><td>enum('CRIMINAL','FAMILY','BUSINESS','CONTRACT_REVIEW')</td><td></td><td></td></tr><tr><td>requestedStart</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>mode</td><td>enum('ONLINE','IN_PERSON','BOTH')</td><td></td><td></td></tr><tr><td>description</td><td>varchar(500)</td><td></td><td></td></tr><tr><td>status</td><td>enum('PENDING','ACCEPTED','REJECTED','CANCELLED','COMPLETED')</td><td></td><td></td></tr><tr><td>responseNote</td><td>varchar(500)</td><td>yes</td><td></td></tr><tr><td>respondedAt</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>cancelReason</td><td>varchar(300)</td><td>yes</td><td></td></tr><tr><td>cancelledAt</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>completedAt</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>updatedAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>subject</td><td>varchar(120)</td><td>yes</td><td></td></tr></table></details>
+<details><summary><b>contact_messages</b> <span class="muted">1 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>userId</td><td>int</td><td>yes</td><td>FK → users</td></tr><tr><td>fullName</td><td>varchar(80)</td><td></td><td></td></tr><tr><td>email</td><td>varchar(190)</td><td></td><td></td></tr><tr><td>message</td><td>varchar(2000)</td><td></td><td></td></tr><tr><td>status</td><td>enum('NEW','READ','ANSWERED')</td><td></td><td></td></tr><tr><td>handledById</td><td>int</td><td>yes</td><td>FK → users</td></tr><tr><td>handledAt</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>updatedAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>conversations</b> <span class="muted">3 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>clientId</td><td>int</td><td></td><td>FK → client_profiles</td></tr><tr><td>lawyerId</td><td>int</td><td></td><td>FK → lawyer_profiles</td></tr><tr><td>consultationId</td><td>int</td><td>yes</td><td>FK → consultations</td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>updatedAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>documents</b> <span class="muted">1 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>ownerId</td><td>int</td><td></td><td>FK → users</td></tr><tr><td>consultationId</td><td>int</td><td>yes</td><td>FK → consultations</td></tr><tr><td>caseId</td><td>int</td><td>yes</td><td>FK → cases</td></tr><tr><td>originalName</td><td>varchar(200)</td><td></td><td></td></tr><tr><td>description</td><td>varchar(200)</td><td>yes</td><td></td></tr><tr><td>storageKey</td><td>varchar(255)</td><td></td><td>UNIQUE</td></tr><tr><td>mimeType</td><td>varchar(100)</td><td></td><td></td></tr><tr><td>sizeBytes</td><td>int unsigned</td><td></td><td></td></tr><tr><td>sha256</td><td>char(64)</td><td></td><td></td></tr><tr><td>deletedAt</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>escrow_transactions</b> <span class="muted">5 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>lawyerId</td><td>int</td><td></td><td>FK → lawyer_profiles</td></tr><tr><td>paymentId</td><td>int</td><td>yes</td><td>FK → payments</td></tr><tr><td>payoutId</td><td>int</td><td>yes</td><td>FK → payouts</td></tr><tr><td>type</td><td>enum('HOLD','RELEASE','REFUND','PAYOUT')</td><td></td><td></td></tr><tr><td>amount</td><td>decimal(12,2)</td><td></td><td></td></tr><tr><td>currency</td><td>char(3)</td><td></td><td></td></tr><tr><td>createdById</td><td>int</td><td>yes</td><td>FK → users</td></tr><tr><td>note</td><td>varchar(300)</td><td>yes</td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>faqs</b> <span class="muted">6 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>question</td><td>varchar(200)</td><td></td><td></td></tr><tr><td>answer</td><td>text</td><td></td><td></td></tr><tr><td>category</td><td>varchar(60)</td><td>yes</td><td></td></tr><tr><td>sortOrder</td><td>int</td><td></td><td></td></tr><tr><td>isPublished</td><td>tinyint(1)</td><td></td><td></td></tr><tr><td>createdById</td><td>int</td><td>yes</td><td>FK → users</td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>updatedAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>lawyer_availability</b> <span class="muted">110 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>lawyerId</td><td>int</td><td></td><td>FK → lawyer_profiles</td></tr><tr><td>weekday</td><td>tinyint unsigned</td><td></td><td></td></tr><tr><td>startTime</td><td>time</td><td></td><td></td></tr><tr><td>endTime</td><td>time</td><td></td><td></td></tr></table></details>
+<details><summary><b>lawyer_profiles</b> <span class="muted">27 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>userId</td><td>int</td><td></td><td>PK, FK → users</td></tr><tr><td>barEmail</td><td>varchar(190)</td><td></td><td>UNIQUE</td></tr><tr><td>age</td><td>tinyint unsigned</td><td></td><td></td></tr><tr><td>title</td><td>varchar(120)</td><td>yes</td><td></td></tr><tr><td>bio</td><td>text</td><td>yes</td><td></td></tr><tr><td>languages</td><td>varchar(120)</td><td></td><td></td></tr><tr><td>yearsExperience</td><td>tinyint unsigned</td><td>yes</td><td></td></tr><tr><td>location</td><td>varchar(120)</td><td></td><td></td></tr><tr><td>consultationMode</td><td>enum('ONLINE','IN_PERSON','BOTH')</td><td></td><td></td></tr><tr><td>consultationFee</td><td>decimal(12,2)</td><td>yes</td><td></td></tr><tr><td>currency</td><td>char(3)</td><td></td><td></td></tr><tr><td>responseTime</td><td>varchar(60)</td><td>yes</td><td></td></tr><tr><td>photoKey</td><td>varchar(255)</td><td>yes</td><td></td></tr><tr><td>verificationStatus</td><td>enum('DRAFT','PENDING','APPROVED','REJECTED')</td><td></td><td></td></tr><tr><td>rejectionReason</td><td>varchar(300)</td><td>yes</td><td></td></tr><tr><td>submittedAt</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>reviewedById</td><td>int</td><td>yes</td><td>FK → users</td></tr><tr><td>reviewedAt</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>ratingAvg</td><td>decimal(3,2)</td><td></td><td></td></tr><tr><td>ratingCount</td><td>int</td><td></td><td></td></tr><tr><td>isPremium</td><td>tinyint(1)</td><td></td><td></td></tr><tr><td>premiumUntil</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>updatedAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>lawyer_specializations</b> <span class="muted">40 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>lawyerId</td><td>int</td><td></td><td>PK, FK → lawyer_profiles</td></tr><tr><td>specializationId</td><td>int</td><td></td><td>PK, FK → specializations</td></tr></table></details>
+<details><summary><b>legal_resources</b> <span class="muted">4 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>name</td><td>varchar(120)</td><td></td><td></td></tr><tr><td>kind</td><td>enum('LAW','RULINGS','GUIDE','TEMPLATE')</td><td></td><td></td></tr><tr><td>sourceUrl</td><td>varchar(500)</td><td>yes</td><td></td></tr><tr><td>enabled</td><td>tinyint(1)</td><td></td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>updatedAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>messages</b> <span class="muted">2 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>conversationId</td><td>int</td><td></td><td>FK → conversations</td></tr><tr><td>senderId</td><td>int</td><td></td><td>FK → users</td></tr><tr><td>body</td><td>varchar(2000)</td><td></td><td></td></tr><tr><td>readAt</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>notifications</b> <span class="muted">12 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>userId</td><td>int</td><td></td><td>FK → users</td></tr><tr><td>type</td><td>enum('CONSULTATION','CASE','APPOINTMENT','PAYMENT','VERIFICATION','COMPLAINT','REVIEW','SYSTEM','MESSAGE')</td><td></td><td></td></tr><tr><td>title</td><td>varchar(120)</td><td></td><td></td></tr><tr><td>body</td><td>varchar(500)</td><td></td><td></td></tr><tr><td>link</td><td>varchar(200)</td><td>yes</td><td></td></tr><tr><td>readAt</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>payments</b> <span class="muted">3 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>ref</td><td>varchar(30)</td><td></td><td>UNIQUE</td></tr><tr><td>clientId</td><td>int</td><td></td><td>FK → client_profiles</td></tr><tr><td>lawyerId</td><td>int</td><td></td><td>FK → lawyer_profiles</td></tr><tr><td>consultationId</td><td>int</td><td>yes</td><td>FK → consultations</td></tr><tr><td>purpose</td><td>enum('CONSULTATION','SUBSCRIPTION')</td><td></td><td></td></tr><tr><td>amount</td><td>decimal(12,2)</td><td></td><td></td></tr><tr><td>currency</td><td>char(3)</td><td></td><td></td></tr><tr><td>provider</td><td>varchar(30)</td><td></td><td></td></tr><tr><td>providerPaymentId</td><td>varchar(120)</td><td>yes</td><td>UNIQUE</td></tr><tr><td>idempotencyKey</td><td>varchar(80)</td><td></td><td></td></tr><tr><td>status</td><td>enum('PENDING','SUCCEEDED','FAILED','REFUNDED')</td><td></td><td></td></tr><tr><td>failureReason</td><td>varchar(300)</td><td>yes</td><td></td></tr><tr><td>succeededAt</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>updatedAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>payouts</b> <span class="muted">0 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>lawyerId</td><td>int</td><td></td><td>FK → lawyer_profiles</td></tr><tr><td>amount</td><td>decimal(12,2)</td><td></td><td></td></tr><tr><td>currency</td><td>char(3)</td><td></td><td></td></tr><tr><td>status</td><td>enum('REQUESTED','PAID','FAILED')</td><td></td><td></td></tr><tr><td>provider</td><td>varchar(30)</td><td>yes</td><td></td></tr><tr><td>providerRef</td><td>varchar(120)</td><td>yes</td><td>UNIQUE</td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>updatedAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>refresh_tokens</b> <span class="muted">54 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>userId</td><td>int</td><td></td><td>FK → users</td></tr><tr><td>tokenHash</td><td>char(64)</td><td></td><td>UNIQUE</td></tr><tr><td>familyId</td><td>char(36)</td><td></td><td></td></tr><tr><td>expiresAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>revokedAt</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>replacedById</td><td>int</td><td>yes</td><td>FK → refresh_tokens, UNIQUE</td></tr><tr><td>userAgent</td><td>varchar(255)</td><td>yes</td><td></td></tr><tr><td>ip</td><td>varchar(45)</td><td>yes</td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>reviews</b> <span class="muted">2 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>consultationId</td><td>int</td><td></td><td>FK → consultations, UNIQUE</td></tr><tr><td>clientId</td><td>int</td><td></td><td>FK → client_profiles</td></tr><tr><td>lawyerId</td><td>int</td><td></td><td>FK → lawyer_profiles</td></tr><tr><td>rating</td><td>tinyint unsigned</td><td></td><td></td></tr><tr><td>comment</td><td>varchar(1000)</td><td>yes</td><td></td></tr><tr><td>status</td><td>enum('PUBLISHED','HIDDEN')</td><td></td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>updatedAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>lawyerReply</td><td>varchar(1000)</td><td>yes</td><td></td></tr><tr><td>repliedAt</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>reportReason</td><td>varchar(300)</td><td>yes</td><td></td></tr><tr><td>reportedAt</td><td>datetime(3)</td><td>yes</td><td></td></tr></table></details>
+<details><summary><b>specializations</b> <span class="muted">18 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>name</td><td>varchar(80)</td><td></td><td>UNIQUE</td></tr><tr><td>slug</td><td>varchar(80)</td><td></td><td>UNIQUE</td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>users</b> <span class="muted">32 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>email</td><td>varchar(190)</td><td></td><td>UNIQUE</td></tr><tr><td>phone</td><td>varchar(20)</td><td></td><td></td></tr><tr><td>passwordHash</td><td>varchar(255)</td><td></td><td></td></tr><tr><td>role</td><td>enum('CLIENT','LAWYER','ADMIN')</td><td></td><td></td></tr><tr><td>status</td><td>enum('ACTIVE','SUSPENDED','DELETED')</td><td></td><td></td></tr><tr><td>suspendReason</td><td>varchar(300)</td><td>yes</td><td></td></tr><tr><td>lastLoginAt</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>passwordChangedAt</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>deletedAt</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>updatedAt</td><td>datetime(3)</td><td></td><td></td></tr><tr><td>fullName</td><td>varchar(80)</td><td></td><td></td></tr></table></details>
+<details><summary><b>verification_documents</b> <span class="muted">0 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>lawyerId</td><td>int</td><td></td><td>FK → lawyer_profiles</td></tr><tr><td>type</td><td>enum('BAR_CARD','NATIONAL_ID','OTHER')</td><td></td><td></td></tr><tr><td>originalName</td><td>varchar(200)</td><td></td><td></td></tr><tr><td>storageKey</td><td>varchar(255)</td><td></td><td>UNIQUE</td></tr><tr><td>mimeType</td><td>varchar(100)</td><td></td><td></td></tr><tr><td>sizeBytes</td><td>int unsigned</td><td></td><td></td></tr><tr><td>sha256</td><td>char(64)</td><td></td><td></td></tr><tr><td>uploadedAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details>
+<details><summary><b>webhook_events</b> <span class="muted">0 row(s)</span></summary><table><tr><th>Column</th><th>Type</th><th>Null</th><th>Key</th></tr><tr><td>id</td><td>int</td><td></td><td>PK</td></tr><tr><td>provider</td><td>varchar(30)</td><td></td><td></td></tr><tr><td>eventId</td><td>varchar(120)</td><td></td><td></td></tr><tr><td>type</td><td>varchar(80)</td><td></td><td></td></tr><tr><td>payload</td><td>json</td><td></td><td></td></tr><tr><td>processedAt</td><td>datetime(3)</td><td>yes</td><td></td></tr><tr><td>createdAt</td><td>datetime(3)</td><td></td><td></td></tr></table></details></section>
+</main>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: false, theme: "neutral", er: { useMaxWidth: false }, maxTextSize: 200000 });
+  await mermaid.run();
+  const svg = document.querySelector(".diagram svg");
+  const full = svg.getBoundingClientRect().width;
+  const zoom = (z) => { svg.style.width = z === "fit" ? "100%" : full * Number(z) + "px"; svg.style.height = "auto"; };
+  document.querySelectorAll("[data-z]").forEach((b) => b.addEventListener("click", () => zoom(b.dataset.z)));
+  zoom("fit");
+</script>
+</body></html>

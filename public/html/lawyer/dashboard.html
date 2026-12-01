@@ -1,0 +1,129 @@
+<!-- ================= Lawyer Dashboard ================= -->
+<section class="page-view" id="lawyer-dashboard">
+  <header class="page-header bg-white rounded-4 p-4 mb-4">
+    <h1>Lawyer Dashboard</h1>
+    <p>Manage your legal work and client requests.</p>
+    <span class="case-chip">Lawyer</span>
+  </header>
+  <div class="dark-card hero-card bg-dark text-white rounded-4 p-4">
+    <div>
+      <h2>Welcome back, <span id="lawyerWelcomeName">Mona</span></h2>
+      <p>Here is your daily summary and the work that needs your attention.</p>
+    </div>
+    <a class="btn btn-dark law-btn fw-semibold rounded-3" href="#lawyer-schedule"
+      >View Schedule</a
+    >
+  </div>
+  <div class="dashboard-stats row g-3">
+    <div class="col-sm-6 col-md-4">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="lStatActive">–</h3>
+        <p>Active Cases</p>
+        <small id="lStatActiveSub">&nbsp;</small>
+      </div>
+    </div>
+    <div class="col-sm-6 col-md-4">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="lStatRating">–</h3>
+        <p>Overall Rating</p>
+        <small>Based on recent reviews</small>
+      </div>
+    </div>
+    <div class="col-sm-12 col-md-4">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="lStatPending">–</h3>
+        <p>Pending Requests</p>
+        <small id="lStatPendingSub">&nbsp;</small>
+      </div>
+    </div>
+  </div>
+  <div class="mt-4 bg-white rounded-4 p-4">
+    <div class="section-title-row">
+      <div>
+        <h3>Consultation Requests</h3>
+        <p class="text-secondary">
+          Requests sent to you. Accept a request to open a case and book the appointment.
+        </p>
+      </div>
+      <a class="text-decoration-none fw-semibold small gold-link" href="#lawyer-cases"
+        >View cases →</a
+      >
+    </div>
+    <div
+      class="practice-tags filter-tags mt-2"
+      id="lRequestTabs"
+      role="group"
+      aria-label="Filter requests by status"
+    >
+      <button type="button" class="active" data-status="PENDING" aria-pressed="true">
+        Pending
+      </button>
+      <button type="button" data-status="ACCEPTED" aria-pressed="false">Accepted</button>
+      <button type="button" data-status="" aria-pressed="false">All</button>
+    </div>
+    <div class="ui-scroll-table mt-3">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Issue</th>
+            <th>Requested for</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="lRequestsBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="mt-4 row g-4">
+    <div class="col-lg-6">
+      <div class="bg-white rounded-4 p-4 h-100">
+        <h3>Today's Schedule</h3>
+        <div class="schedule-list mt-4" id="lToday"></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="bg-white rounded-4 p-4 h-100">
+        <h3>Escrow at a glance</h3>
+        <div class="mini-list mt-4">
+          <div><span>Available balance</span><strong id="lEscAvailable">–</strong></div>
+          <div><span>Held in escrow</span><strong id="lEscPending">–</strong></div>
+          <div><span>Total released</span><strong id="lEscTotal">–</strong></div>
+        </div>
+        <a
+          class="d-inline-block mt-4 btn btn-dark law-btn fw-semibold rounded-3"
+          href="#lawyer-escrow"
+          >Open Escrow</a
+        >
+      </div>
+    </div>
+  </div>
+  <div class="mt-4 bg-white rounded-4 p-4">
+    <h3>Quick Actions</h3>
+    <div class="mt-4 row g-3">
+      <div class="col-md-4">
+        <a
+          class="action-card bg-dark text-white rounded-3 p-4 h-100 text-decoration-none"
+          href="#lawyer-cases"
+          ><strong>Manage Cases</strong
+          ><span>Review active files and case status →</span></a
+        >
+      </div>
+      <div class="col-md-4">
+        <a
+          class="action-card bg-dark text-white rounded-3 p-4 h-100 text-decoration-none"
+          href="#lawyer-schedule"
+          ><strong>Update Schedule</strong><span>Add case notes and appointments →</span></a
+        >
+      </div>
+      <div class="col-md-4">
+        <a
+          class="action-card bg-dark text-white rounded-3 p-4 h-100 text-decoration-none"
+          href="#lawyer-escrow"
+          ><strong>Check Escrow</strong><span>Review balances and release status →</span></a
+        >
+      </div>
+    </div>
+  </div>
+</section>

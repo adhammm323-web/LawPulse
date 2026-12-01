@@ -1,0 +1,7 @@
+node_modules/
+.env
+data/
+
+# Editor / assistant settings (not part of the project)
+.claude/
+backup/

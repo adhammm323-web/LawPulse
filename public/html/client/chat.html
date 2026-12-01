@@ -1,0 +1,45 @@
+<!-- ================= Chat ================= -->
+<section class="page-view" id="chat">
+  <header class="page-header bg-white rounded-4 p-4 mb-4">
+    <h1>In-App Chat</h1>
+    <p>Keep case communication organized in one place.</p>
+  </header>
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="conversation-panel bg-white rounded-4 p-4 border rounded-3 h-100">
+        <h4>Conversations</h4>
+        <div class="conversation-list" id="chatConversations"></div>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      <div class="chat-box bg-white rounded-4 p-4 border rounded-3 h-100">
+        <div class="chat-header-line">
+          <div>
+            <h4 id="chatName">Select a conversation</h4>
+            <span class="online" id="chatOnline"></span>
+          </div>
+          <span class="case-chip" id="chatCase">—</span>
+        </div>
+        <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+        <div class="chat-input-area">
+          <div class="chat-input-field">
+            <input
+              type="text"
+              class="form-control shadow-none"
+              id="chatMessageInput"
+              placeholder="Type a message..."
+              autocomplete="off"
+            />
+          </div>
+          <button
+            class="btn btn-dark law-btn fw-semibold rounded-3"
+            id="chatSendButton"
+            type="button"
+          >
+            Send
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

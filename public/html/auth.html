@@ -1,0 +1,198 @@
+<!-- ============ 2) LOGIN / SIGN UP ============ -->
+<section id="auth" class="hidden">
+  <div class="auth-brand">
+    <div class="logo">
+      <span class="mark">
+        <i data-lucide="scale" class="ic lg"></i>
+      </span>
+      Law Pulse
+    </div>
+
+    <div>
+      <h1>Your Case.<br />Our Pulse.</h1>
+
+      <p>
+        Find the right lawyer, follow your case, and keep every payment protected in escrow.
+      </p>
+
+      <div class="feat">
+        <div>
+          <i data-lucide="shield-check" class="ic"></i>
+          Verified lawyers with bar association cards
+        </div>
+
+        <div>
+          <i data-lucide="wallet" class="ic"></i>
+          Secure escrow payments
+        </div>
+
+        <div>
+          <i data-lucide="sparkles" class="ic"></i>
+          AI legal assistant &amp; document tools
+        </div>
+      </div>
+    </div>
+
+    <small class="x-copyright">© 2026 Law Pulse</small>
+  </div>
+
+  <div class="auth-side">
+    <div class="auth-card">
+      <!-- visible on phones only (the brand panel is hidden there) -->
+      <div class="logo auth-mlogo">
+        <span class="mark"><i data-lucide="scale" class="ic lg"></i></span>
+        Law Pulse
+      </div>
+
+      <h2 id="authTitle">Welcome back</h2>
+
+      <p class="sub" id="authSub">Choose your portal and log in to continue.</p>
+
+      <!-- User Roles -->
+      <div class="roles" id="roles">
+        <button type="button" class="role active" data-role="client">
+          <i data-lucide="user" class="ic lg"></i>
+          Client
+        </button>
+
+        <button type="button" class="role" data-role="lawyer">
+          <i data-lucide="briefcase" class="ic lg"></i>
+          Lawyer
+        </button>
+
+        <button type="button" class="role" data-role="admin">
+          <i data-lucide="shield-check" class="ic lg"></i>
+          Admin
+        </button>
+      </div>
+
+      <!-- Login / Signup -->
+      <div class="seg" id="modeSeg">
+        <button type="button" class="active" data-mode="login">Login</button>
+        <button type="button" data-mode="signup">Sign up</button>
+      </div>
+
+      <!-- Authentication Form -->
+      <form id="authForm" novalidate>
+        <!-- Full Name -->
+        <div class="field signup-only hidden" data-f="name">
+          <label>Full name</label>
+          <div class="input">
+            <i data-lucide="user" class="ic"></i>
+            <input type="text" name="name" placeholder="e.g. Mona Adel" autocomplete="name" />
+          </div>
+          <div class="err"></div>
+        </div>
+
+        <!-- Email -->
+        <div class="field" data-f="email">
+          <label>Email address</label>
+          <div class="input">
+            <i data-lucide="mail" class="ic"></i>
+            <input
+              name="email"
+              type="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+            />
+          </div>
+          <div class="err"></div>
+        </div>
+
+        <!-- Phone -->
+        <div class="field signup-only hidden" data-f="phone">
+          <label>Phone number</label>
+          <div class="input">
+            <i data-lucide="phone" class="ic"></i>
+            <input type="text" name="phone" placeholder="+20 10 0000 0000" autocomplete="tel" />
+          </div>
+          <div class="err"></div>
+        </div>
+
+        <!-- Lawyer Signup Fields -->
+        <div class="lawyer-only hidden">
+          <div class="grid2">
+            <div class="field" data-f="barEmail">
+              <label>Bar association email</label>
+              <div class="input">
+                <i data-lucide="id-card" class="ic"></i>
+                <input name="barEmail" type="email" placeholder="name@bar.org.eg" />
+              </div>
+              <div class="err"></div>
+            </div>
+
+            <div class="field" data-f="age">
+              <label>Age</label>
+              <div class="input">
+                <i data-lucide="calendar" class="ic"></i>
+                <input name="age" type="number" min="21" max="80" placeholder="e.g. 34" />
+              </div>
+              <div class="err"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="field" data-f="password">
+          <label>Password</label>
+          <div class="input">
+            <i data-lucide="lock" class="ic"></i>
+            <input
+              name="password"
+              type="password"
+              placeholder="••••••••"
+              autocomplete="current-password"
+            />
+            <button type="button" class="eye" aria-label="Show password">
+              <i data-lucide="eye" class="ic"></i>
+            </button>
+          </div>
+          <div class="err"></div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="field signup-only hidden" data-f="confirm">
+          <label>Confirm password</label>
+          <div class="input">
+            <i data-lucide="lock" class="ic"></i>
+            <input
+              name="confirm"
+              type="password"
+              placeholder="••••••••"
+              autocomplete="new-password"
+            />
+          </div>
+          <div class="err"></div>
+        </div>
+
+        <!-- Admin Note -->
+        <div class="note admin-note hidden" id="adminNote">
+          <i data-lucide="shield-check" class="ic"></i>
+          <span>
+            Admin accounts are created internally. Sign-up is not available for this portal.
+          </span>
+        </div>
+
+        <!-- Server error (wrong password, suspended account ...) -->
+        <div class="form-alert hidden" id="authError" role="alert"></div>
+
+        <!-- Submit -->
+        <button class="btn btn-primary btn-block" id="authBtn" type="submit">
+          Login as Client
+        </button>
+      </form>
+
+      <!-- Switch Login / Signup -->
+      <div class="switch-line" id="switchLine">
+        <span data-show-mode="login">
+          New here?
+          <a data-switch-to="signup">Create an account</a>
+        </span>
+        <span data-show-mode="signup" class="hidden">
+          Already have an account?
+          <a data-switch-to="login">Login</a>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>

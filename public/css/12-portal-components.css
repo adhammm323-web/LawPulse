@@ -1,0 +1,387 @@
+/* ==========================================================================
+   Law Pulse — 12-portal-components.css  (12 من 13)
+   مكونات مشتركة للعميل والمحامي والأدمن: الكروت، الجداول، الحالات الفاضية، المودال، شريط الأدمن.
+   الملفات بتتحمّل بالترتيب ده من index.html، والترتيب مهم (القاعدة اللي بعد بتكسب).
+   ========================================================================== */
+
+/* ==========================================================================
+   SHARED PORTAL COMPONENTS (client, lawyer and admin use the same ones)
+   ========================================================================== */
+
+/* ---------- extra grid columns ---------- */
+#appContainer .row > .col-6 {
+  width: 50%;
+}
+@media (min-width: 576px) {
+  #appContainer .col-sm-6 {
+    width: 50%;
+  }
+  #appContainer .col-sm-12 {
+    width: 100%;
+  }
+}
+@media (min-width: 768px) {
+  #appContainer .col-sm-12.col-md-4,
+  #appContainer .col-sm-6.col-md-4 {
+    width: 33.3333%;
+  }
+}
+@media (min-width: 992px) {
+  #appContainer .col-lg-3 {
+    width: 25%;
+  }
+  #appContainer .col-lg-5 {
+    width: 41.6667%;
+  }
+  #appContainer .col-lg-7 {
+    width: 58.3333%;
+  }
+}
+.ms-auto {
+  margin-left: auto !important;
+}
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- sidebar menu: icons + counters ---------- */
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nav-btn .ic {
+  opacity: 0.85;
+}
+.nav-count {
+  margin-left: auto;
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--dark);
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+.nav-count.hidden {
+  display: none;
+}
+.nav-btn:focus-visible,
+.btn:focus-visible,
+.filter-tags button:focus-visible,
+.conversation-item:focus-visible,
+.document-card:focus-visible,
+.toggle:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* ---------- stat card (one style for all dashboards) ---------- */
+.stat-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+.stat-card h3 {
+  margin-bottom: 4px;
+  font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
+}
+.stat-card p {
+  margin: 0;
+  font-weight: 600;
+  color: #333;
+}
+.stat-card small {
+  display: block;
+  margin-top: 4px;
+  color: #777;
+}
+.dashboard-stats {
+  margin-top: 1.5rem;
+}
+.page-header + .dashboard-stats {
+  margin-top: 0;
+}
+
+/* ---------- data table (one style for all dashboards) ---------- */
+.data-table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+.data-table th {
+  background: var(--dark);
+  color: var(--gold);
+  font-weight: 800;
+  font-size: 13px;
+  text-align: left;
+  padding: 14px;
+  white-space: nowrap;
+}
+.data-table th:first-child {
+  border-radius: 10px 0 0 10px;
+}
+.data-table th:last-child {
+  border-radius: 0 10px 10px 0;
+}
+.data-table td {
+  padding: 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  /* cells stay on one line (the table scrolls sideways on small screens) */
+  white-space: nowrap;
+}
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.data-table tbody tr:hover td {
+  background: #fbf8f2;
+}
+.data-table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+.data-table .empty-cell {
+  text-align: center;
+  color: #777;
+  padding: 28px 14px;
+}
+.data-table .who b {
+  display: block;
+}
+.status-pill.danger {
+  background: #fde8e8;
+  color: #a32d2d;
+}
+.acts {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#appContainer .btn-sm {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+#appContainer .btn.is-busy {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* ---------- empty / error states ---------- */
+.empty-state {
+  margin: 0;
+  padding: 18px 0;
+  color: #777;
+  font-size: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.empty-state.error {
+  color: #a32d2d;
+}
+
+/* ---------- clickable lists ---------- */
+.filter-tags button {
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: #f7f2e8;
+  border: 1px solid #e1d3b4;
+  color: #72591b;
+  font-size: 12px;
+  font-weight: 700;
+  transition: 0.15s;
+}
+.filter-tags button:hover {
+  border-color: var(--gold);
+}
+.filter-tags button.active {
+  background: var(--dark);
+  border-color: var(--dark);
+  color: var(--gold);
+}
+.conversation-item {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.conversation-item:hover {
+  background: #faf6ee;
+}
+.document-card {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.document-card:hover {
+  border-color: var(--gold) !important;
+  transform: translateY(-2px);
+}
+.document-card > .ic {
+  margin-left: auto;
+  color: var(--gold);
+}
+.online.offline {
+  color: #888;
+}
+.chat-input-field .form-control:disabled {
+  opacity: 0.6;
+}
+.request-row .status-pill {
+  align-self: flex-end;
+}
+.appointment-card .status-pill {
+  margin-top: 6px;
+}
+.schedule-list > div > span .ic {
+  color: var(--gold);
+}
+
+/* ---------- admin toolbar + charts ---------- */
+.admin-toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.admin-toolbar .search-bar {
+  margin: 0;
+}
+.notif-btn {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 42px;
+  padding: 0 !important;
+}
+.notif-btn .nav-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  margin: 0;
+}
+#appContainer .barchart {
+  height: 170px;
+}
+#appContainer .barchart b {
+  font-size: 11px;
+  color: #555;
+}
+#appContainer .barchart i {
+  background: linear-gradient(var(--gold), #e6c982);
+}
+#appContainer .tabs {
+  margin-bottom: 0;
+}
+
+/* ---------- modals + previews ---------- */
+.doc-preview {
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  background: #f7f2e8;
+  border: 1px solid #ebe2d4;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 14px 0 0;
+  max-height: 50vh;
+  overflow: auto;
+}
+.modal .box .form-control {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid #ddd;
+  border-radius: 0.375rem;
+  background: #f4efe6;
+  outline: 0;
+}
+.modal .box label {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.modal .box .mb-3 {
+  margin-bottom: 1rem;
+}
+.footer-links a {
+  display: inline-block;
+  padding: 4px 0;
+}
+
+/* ---------- auth extras ---------- */
+.form-alert {
+  background: #fde8e8;
+  color: #a32d2d;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 4px 0 14px;
+}
+
+/* ---------- responsive tweaks for the shared components ---------- */
+@media (max-width: 991.98px) {
+  .toast {
+    bottom: 16px;
+  }
+}
+@media (max-width: 768px) {
+  .admin-toolbar .search-bar::placeholder {
+    font-size: 14px;
+  }
+  .data-table th,
+  .data-table td {
+    padding: 11px 10px;
+  }
+  .request-row .status-pill {
+    align-self: flex-start;
+  }
+}
+@media (max-width: 576px) {
+  .data-table {
+    font-size: 13px;
+  }
+  .stat-card {
+    padding: 0.85rem !important;
+  }
+  .stat-card small {
+    font-size: 11.5px;
+  }
+  .request-row > .text-end {
+    text-align: left !important;
+  }
+  .footer .col-md-4 {
+    text-align: center !important;
+  }
+  .modal .box {
+    max-height: 85vh;
+  }
+}
+
+.data-table td.wrap {
+  white-space: normal;
+  min-width: 200px;
+}
+.data-table .acts {
+  flex-wrap: nowrap;
+}
+#appContainer .btn {
+  white-space: nowrap;
+}

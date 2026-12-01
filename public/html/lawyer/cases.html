@@ -1,0 +1,59 @@
+<!-- ================= Lawyer Cases ================= -->
+<section class="page-view" id="lawyer-cases">
+  <header class="page-header bg-white rounded-4 p-4 mb-4">
+    <h1>Manage Lawyer Cases</h1>
+    <p>Track active matters, deadlines and current case status.</p>
+  </header>
+  <div class="dashboard-stats row g-3">
+    <div class="col-sm-6 col-md-4">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="lCaseActive">–</h3>
+        <p>Active</p>
+        <small>Pending or in progress</small>
+      </div>
+    </div>
+    <div class="col-sm-6 col-md-4">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="lCaseReview">–</h3>
+        <p>Under Review</p>
+        <small>Waiting on documents</small>
+      </div>
+    </div>
+    <div class="col-sm-12 col-md-4">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="lCaseDone">–</h3>
+        <p>Completed</p>
+        <small>Closed matters</small>
+      </div>
+    </div>
+  </div>
+  <div class="mt-4 bg-white rounded-4 p-4">
+    <div class="section-title-row">
+      <div>
+        <h3>Case list</h3>
+        <p class="text-secondary">Change a status to update the case right away.</p>
+      </div>
+      <a class="btn btn-light border btn-sm fw-semibold rounded-3" href="#lawyer-schedule"
+        >Add case update</a
+      >
+    </div>
+    <div class="ui-scroll-table mt-3">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Case</th>
+            <th>Status</th>
+            <th>Next Action</th>
+            <th>Update status</th>
+          </tr>
+        </thead>
+        <tbody id="lCasesBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="mt-4 bg-white rounded-4 p-4">
+    <h3>Upcoming deadlines</h3>
+    <div class="deadline-grid mt-4" id="lDeadlines"></div>
+  </div>
+</section>

@@ -1,0 +1,213 @@
+/* ==========================================================================
+   Law Pulse — 06-widgets.css  (6 من 13)
+   عناصر جوه البوابة: أيقونات الإحصائيات، التابات، المفاتيح (toggles)، الرسوم، و x-* الصغيرة.
+   الملفات بتتحمّل بالترتيب ده من index.html، والترتيب مهم (القاعدة اللي بعد بتكسب).
+   ========================================================================== */
+
+/* ==========================================================================
+   SHARED WIDGETS (stats icons, tabs, toggles, charts) - used inside the portal
+   ========================================================================== */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.stat {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 12px;
+}
+.stat .ico {
+  width: 46px;
+  height: 46px;
+}
+.stat > div > b {
+  display: block;
+  font-size: 24px;
+  line-height: 1.1;
+}
+.stat > div > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.i-gold {
+  background: var(--gold-soft);
+  color: #8a6a12;
+}
+.acts {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.tabs button {
+  padding: 7px 14px;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--muted);
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.tabs button.active {
+  background: #0a0a0a;
+  color: #c59b27;
+  border-color: #0a0a0a;
+}
+.mini-select {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+}
+.toggle {
+  width: 42px;
+  height: 24px;
+  border-radius: 99px;
+  background: #cfd4e0;
+  position: relative;
+  transition: 0.2s;
+}
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: 0.2s;
+}
+.toggle.on {
+  background: var(--ok);
+}
+.toggle.on::after {
+  left: 21px;
+}
+.barchart {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 150px;
+  padding-top: 10px;
+}
+.barchart div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+  height: 100%;
+  justify-content: flex-end;
+}
+.barchart i {
+  width: 100%;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(var(--gold), #e6c982);
+}
+.bar {
+  height: 8px;
+  border-radius: 99px;
+  background: #eceef4;
+  overflow: hidden;
+  flex: 1;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+.dist {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 8px 0;
+}
+.cardimg {
+  width: 100%;
+  height: 150px;
+  border-radius: 10px;
+  background: repeating-linear-gradient(45deg, #eef0f6, #eef0f6 10px, #e6e9f1 10px, #e6e9f1 20px);
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 13px;
+  gap: 6px;
+  align-content: center;
+}
+
+/* ---------- x-* helpers used by the templates ---------- */
+.x-copyright {
+  color: #8d97b3;
+  font-size: 12px;
+}
+.x-center {
+  text-align: center;
+}
+.x-stat-center {
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.x-ico-60 {
+  width: 60px !important;
+  height: 60px !important;
+  border-radius: 50% !important;
+}
+.x-ico-36 {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 10px !important;
+}
+.x-modal-p {
+  color: var(--muted);
+  margin: 8px 0 20px;
+}
+.x-modal-p2 {
+  color: var(--muted);
+  margin: 6px 0 14px;
+}
+.x-mb-12 {
+  margin-bottom: 12px;
+}
+.x-mb-16 {
+  margin-bottom: 16px;
+}
+.x-my-16 {
+  margin: 16px 0;
+}
+.x-muted {
+  color: var(--muted);
+}
+.x-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.x-textarea-sm {
+  min-height: 70px !important;
+}
+.x-sub-block {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}

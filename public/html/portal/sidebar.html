@@ -1,0 +1,108 @@
+<!-- ================= Sidebar ================= -->
+<aside class="sidebar">
+  <div class="logo-container">
+    <img alt="Law Pulse" class="sidebar-logo" src="./logo (3).png" />
+  </div>
+
+  <!-- Logged-in user (role decides which menu is shown) -->
+  <!-- [html-validate-disable-next prefer-native-element: a div keeps the card layout; it has role=button, tabindex and Enter key support] -->
+  <div
+    class="portal-user"
+    role="button"
+    tabindex="0"
+    id="accountBtn"
+    title="Account settings"
+  >
+    <div class="portal-avatar" id="portalAvatar">LP</div>
+    <div>
+      <strong id="portalName">Guest</strong>
+      <small id="portalRole">Client</small>
+    </div>
+  </div>
+
+  <nav class="nav-menu" id="clientNav" aria-label="Client menu">
+    <a class="nav-btn active" href="#home"><i data-lucide="house" class="ic"></i>Home</a>
+    <a class="nav-btn" href="#lawyers"><i data-lucide="search" class="ic"></i>Find Lawyer</a>
+    <a class="nav-btn" href="#dashboard"
+      ><i data-lucide="layout-grid" class="ic"></i>Dashboard</a
+    >
+    <a class="nav-btn" href="#chat"
+      ><i data-lucide="message-circle" class="ic"></i>Chat
+      <span class="nav-count hidden" data-chat-count>0</span></a
+    >
+    <a class="nav-btn" href="#faq"><i data-lucide="circle-help" class="ic"></i>FAQ</a>
+    <a class="nav-btn" href="#reviews"
+      ><i data-lucide="star" class="ic"></i>Reviews
+      <span class="nav-count hidden" id="cntToReview">0</span></a
+    >
+    <a class="nav-btn" href="#complaints"><i data-lucide="flag" class="ic"></i>Complaints</a>
+    <a class="nav-btn" href="#ai-tools"><i data-lucide="sparkles" class="ic"></i>AI Tools</a>
+    <a class="nav-btn" href="#contact"><i data-lucide="mail" class="ic"></i>Contact</a>
+    <button type="button" class="nav-btn logout-btn" data-logout>
+      <i data-lucide="log-out" class="ic"></i>Logout
+    </button>
+  </nav>
+
+  <nav class="nav-menu hidden" id="lawyerNav" aria-label="Lawyer menu">
+    <a class="nav-btn active" href="#lawyer-dashboard"
+      ><i data-lucide="layout-grid" class="ic"></i>Dashboard</a
+    >
+    <a class="nav-btn" href="#lawyers"><i data-lucide="search" class="ic"></i>Find Lawyer</a>
+    <a class="nav-btn" href="#lawyer-cases"
+      ><i data-lucide="briefcase" class="ic"></i>Cases
+      <span class="nav-count" id="cntRequests">0</span></a
+    >
+    <a class="nav-btn" href="#lawyer-schedule"
+      ><i data-lucide="calendar" class="ic"></i>Schedule</a
+    >
+    <a class="nav-btn" href="#lawyer-rating"
+      ><i data-lucide="star" class="ic"></i>Rating &amp; Service</a
+    >
+    <a class="nav-btn" href="#lawyer-profile"
+      ><i data-lucide="user-cog" class="ic"></i>My Profile
+      <span class="nav-count hidden" id="cntVerification">!</span></a
+    >
+    <a class="nav-btn" href="#chat"
+      ><i data-lucide="message-circle" class="ic"></i>Chat
+      <span class="nav-count hidden" data-chat-count>0</span></a
+    >
+    <a class="nav-btn" href="#ai-tools"><i data-lucide="sparkles" class="ic"></i>AI Tools</a>
+    <a class="nav-btn" href="#lawyer-premium"
+      ><i data-lucide="crown" class="ic"></i>Premium</a
+    >
+    <a class="nav-btn" href="#lawyer-escrow"
+      ><i data-lucide="wallet" class="ic"></i>Receive Escrow</a
+    >
+    <button type="button" class="nav-btn logout-btn" data-logout>
+      <i data-lucide="log-out" class="ic"></i>Logout
+    </button>
+  </nav>
+
+  <nav class="nav-menu hidden" id="adminNav" aria-label="Admin menu">
+    <a class="nav-btn active" href="#admin-overview"
+      ><i data-lucide="layout-grid" class="ic"></i>Overview</a
+    >
+    <a class="nav-btn" href="#admin-lawyers"
+      ><i data-lucide="briefcase" class="ic"></i>Lawyers
+      <span class="nav-count" id="cntLawyers">0</span></a
+    >
+    <a class="nav-btn" href="#admin-clients"><i data-lucide="users" class="ic"></i>Clients</a>
+    <a class="nav-btn" href="#admin-complaints"
+      ><i data-lucide="flag" class="ic"></i>Complaints
+      <span class="nav-count" id="cntComplaints">0</span></a
+    >
+    <a class="nav-btn" href="#admin-reviews"
+      ><i data-lucide="star" class="ic"></i>Reviews
+      <span class="nav-count" id="cntReviews">0</span></a
+    >
+    <a class="nav-btn" href="#admin-payments"
+      ><i data-lucide="wallet" class="ic"></i>Payments &amp; Escrow</a
+    >
+    <a class="nav-btn" href="#admin-ai"
+      ><i data-lucide="sparkles" class="ic"></i>AI &amp; Resources</a
+    >
+    <button type="button" class="nav-btn logout-btn" data-logout>
+      <i data-lucide="log-out" class="ic"></i>Logout
+    </button>
+  </nav>
+</aside>

@@ -1,0 +1,55 @@
+<!-- ---------- Admin: payments ---------- -->
+<section class="page-view" id="admin-payments">
+  <header class="page-header bg-white rounded-4 p-4 mb-4">
+    <h1>Payments &amp; Escrow</h1>
+    <p>Monitor payments and release held funds to lawyers.</p>
+  </header>
+  <div class="dashboard-stats row g-3">
+    <div class="col-6 col-lg-3">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="aPayReleased">–</h3>
+        <p>Total Released</p>
+        <small>Paid out to lawyers</small>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="aPayHeld">–</h3>
+        <p>Held</p>
+        <small>Ready to release</small>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="aPayService">–</h3>
+        <p>In Service</p>
+        <small>Service in progress</small>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="aPayDispute">–</h3>
+        <p>In Dispute</p>
+        <small>Linked to a complaint</small>
+      </div>
+    </div>
+  </div>
+  <div class="mt-4 bg-white rounded-4 p-4">
+    <h3>Escrow transactions</h3>
+    <div class="ui-scroll-table mt-3">
+      <table class="data-table" data-filterable>
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Client</th>
+            <th>Lawyer</th>
+            <th class="num">Amount</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="aPaymentsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>

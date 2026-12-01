@@ -1,0 +1,63 @@
+<!-- ================= AI tools (clients and lawyers) ================= -->
+<section class="page-view" id="ai-tools">
+  <header class="page-header bg-white rounded-4 p-4 mb-4">
+    <h1>AI Legal Tools</h1>
+    <p>Find key legal details in a text and search the Law Pulse knowledge base.</p>
+    <span class="case-chip">Not legal advice</span>
+  </header>
+  <div class="support-note bg-dark text-white rounded-3 p-3 mb-4" id="aiNotice">
+    <strong>Automated tools</strong>
+    <span>Results can be incomplete or wrong. Always confirm with a licensed lawyer.</span>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="bg-white rounded-4 p-4 h-100">
+        <h3>Document Analyzer</h3>
+        <p class="text-secondary">
+          Paste contract or court text to find dates, amounts, laws, courts and case
+          numbers. The text itself is not stored.
+        </p>
+        <form class="mt-3" id="nerForm" novalidate>
+          <label for="nerText">Text (Arabic or English)</label>
+          <textarea
+            class="form-control shadow-none"
+            id="nerText"
+            name="text"
+            rows="7"
+            maxlength="20000"
+            placeholder="Paste text here…"
+          ></textarea>
+          <button class="mt-3 btn btn-dark law-btn fw-semibold rounded-3" type="submit">
+            Analyze
+          </button>
+        </form>
+        <div class="mt-4" id="nerResult" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="bg-white rounded-4 p-4 h-100">
+        <h3>Smart Search</h3>
+        <p class="text-secondary">
+          Search the FAQ and the legal resources the Law Pulse team has enabled.
+        </p>
+        <form class="mt-3 d-flex gap-2" id="searchForm" novalidate>
+          <label class="visually-hidden" for="searchQuery">Search</label>
+          <input
+            type="text"
+            class="form-control shadow-none"
+            id="searchQuery"
+            name="query"
+            maxlength="500"
+            placeholder="e.g. how does escrow work"
+          />
+          <button class="btn btn-dark law-btn fw-semibold rounded-3" type="submit">
+            Search
+          </button>
+        </form>
+        <div class="mt-4 schedule-list" id="searchResult" aria-live="polite"></div>
+        <h4 class="mt-4">Recent searches</h4>
+        <div class="practice-tags" id="searchHistory"></div>
+      </div>
+    </div>
+  </div>
+</section>

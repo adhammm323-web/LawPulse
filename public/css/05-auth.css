@@ -1,0 +1,138 @@
+/* ==========================================================================
+   Law Pulse — 05-auth.css  (5 من 13)
+   شاشة الدخول والتسجيل (#auth).
+   الملفات بتتحمّل بالترتيب ده من index.html، والترتيب مهم (القاعدة اللي بعد بتكسب).
+   ========================================================================== */
+
+/* ==========================================================================
+   AUTH (Login / Sign up)
+   ========================================================================== */
+#auth {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 0.7fr 1.3fr;
+}
+.auth-brand {
+  background: #000;
+  color: #fff;
+  padding: 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+.auth-brand::after {
+  content: "";
+  position: absolute;
+  right: -120px;
+  bottom: -120px;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  border: 60px solid rgba(201, 162, 74, 0.12);
+}
+.auth-brand h1 {
+  font-size: 34px;
+  line-height: 1.2;
+  margin: 0 0 14px;
+}
+.auth-brand p {
+  color: #b9c3da;
+  max-width: 420px;
+}
+.feat {
+  display: grid;
+  gap: 14px;
+  margin-top: 30px;
+}
+.feat div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: #dbe2f2;
+}
+.feat .ic {
+  color: var(--gold);
+}
+.auth-side {
+  display: grid;
+  place-items: center;
+  padding: 32px;
+}
+.auth-card {
+  width: 100%;
+  max-width: 460px;
+}
+.auth-card h2 {
+  font-size: 26px;
+  margin-bottom: 4px;
+}
+.auth-card .sub {
+  color: var(--muted);
+  margin-bottom: 22px;
+}
+.auth-mlogo {
+  display: none;
+  color: var(--navy);
+  margin-bottom: 22px;
+}
+.roles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.role {
+  border: 1.5px solid var(--line);
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--muted);
+  transition: 0.15s;
+}
+.role:hover {
+  border-color: var(--black);
+}
+.role.active {
+  border-color: var(--black);
+  background: var(--black);
+  color: var(--gold);
+}
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #fff;
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 20px;
+}
+.seg button {
+  padding: 8px;
+  border-radius: 8px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.seg button.active {
+  background: var(--black);
+  color: var(--gold);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.switch-line {
+  text-align: center;
+  color: var(--muted);
+  margin-top: 16px;
+  font-size: 14px;
+}
+.switch-line a {
+  color: var(--navy);
+  font-weight: 700;
+  cursor: pointer;
+}

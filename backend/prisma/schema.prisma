@@ -1,0 +1,816 @@
+// Law Pulse - database schema (MySQL 8, Prisma 6)
+// Diagram of the live tables: npm run db:diagram
+//
+// Conventions
+// - Models are PascalCase, tables are snake_case (@@map).
+// - ClientProfile / LawyerProfile use the user's id as their primary key (shared-PK 1-1).
+//   Foreign keys such as Consultation.lawyerId point at LawyerProfile.userId, so the
+//   database itself guarantees the other side is a lawyer, and lawyerId == the lawyer's user id.
+// - Users are never hard-deleted (soft delete + anonymise) because money, reviews and audit
+//   rows must keep pointing at them. Hence most relations use onDelete: Restrict.
+// - Money is DECIMAL(12,2). Escrow balances are always SUMs over escrow_transactions (append-only).
+// - CHECK constraints Prisma cannot express are added by hand in the first migration.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "mysql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+// ============================================================================
+// Enums
+// ============================================================================
+
+enum Role {
+  CLIENT
+  LAWYER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum VerificationStatus {
+  DRAFT // registered, documents not submitted yet
+  PENDING // waiting for admin review
+  APPROVED
+  REJECTED
+}
+
+enum VerificationDocType {
+  BAR_CARD
+  NATIONAL_ID
+  OTHER
+}
+
+enum ConsultationMode {
+  ONLINE
+  IN_PERSON
+  BOTH
+}
+
+enum IssueType {
+  CRIMINAL
+  FAMILY
+  BUSINESS
+  CONTRACT_REVIEW
+}
+
+enum ConsultationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+
+enum CaseStatus {
+  OPEN
+  IN_PROGRESS
+  UNDER_REVIEW
+  CLOSED
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum ReviewStatus {
+  PUBLISHED
+  HIDDEN
+}
+
+enum ComplaintCategory {
+  PLATFORM_ISSUE
+  CONSULTATION
+  PAYMENT_ESCROW
+  LAWYER_SERVICE
+  SUGGESTION
+}
+
+enum ComplaintStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  REJECTED
+}
+
+enum HandlerTeam {
+  SUPPORT
+  TECH
+  PAYMENTS
+  LEGAL_REVIEW
+}
+
+enum NotificationType {
+  CONSULTATION
+  CASE
+  APPOINTMENT
+  PAYMENT
+  VERIFICATION
+  COMPLAINT
+  REVIEW
+  SYSTEM
+  MESSAGE // new chat message (one unread notice per sender, updated in place)
+}
+
+enum ContactStatus {
+  NEW
+  READ
+  ANSWERED
+}
+
+enum PaymentPurpose {
+  CONSULTATION
+  SUBSCRIPTION
+}
+
+enum PaymentStatus {
+  PENDING // checkout created, no provider confirmation yet
+  SUCCEEDED // confirmed by a verified provider webhook
+  FAILED
+  REFUNDED
+}
+
+enum EscrowTxType {
+  HOLD // money received and held for a lawyer
+  RELEASE // held money made available to the lawyer
+  REFUND // held money returned to the client
+  PAYOUT // available money paid out to the lawyer
+}
+
+enum PayoutStatus {
+  REQUESTED
+  PAID
+  FAILED
+}
+
+enum LegalResourceKind {
+  LAW
+  RULINGS
+  GUIDE
+  TEMPLATE
+}
+
+enum AiRequestStatus {
+  SUCCEEDED
+  FAILED
+}
+
+// ============================================================================
+// Identity
+// ============================================================================
+
+model User {
+  id                Int        @id @default(autoincrement())
+  email             String     @unique @db.VarChar(190)
+  phone             String     @db.VarChar(20)
+  passwordHash      String     @db.VarChar(255)
+  fullName          String     @db.VarChar(80) // display name for every role (admins have no profile)
+  role              Role
+  status            UserStatus @default(ACTIVE)
+  suspendReason     String?    @db.VarChar(300)
+  lastLoginAt       DateTime?
+  passwordChangedAt DateTime?
+  deletedAt         DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  clientProfile ClientProfile?
+  lawyerProfile LawyerProfile?
+
+  refreshTokens          RefreshToken[]
+  notifications          Notification[]
+  documents              Document[]           @relation("DocumentOwner")
+  caseUpdates            CaseUpdate[]
+  complaints             Complaint[]          @relation("ComplaintAuthor")
+  complaintsAssigned     Complaint[]          @relation("ComplaintAssignee")
+  complaintResponses     ComplaintResponse[]
+  contactMessages        ContactMessage[]     @relation("ContactSender")
+  contactMessagesHandled ContactMessage[]     @relation("ContactHandler")
+  verificationsReviewed  LawyerProfile[]      @relation("VerificationReviewer")
+  messagesSent           Message[]
+  escrowTxCreated        EscrowTransaction[]
+  aiSearches             AiSearchHistory[]
+  aiAnalyses             AiDocumentAnalysis[]
+  auditLogs              AuditLog[]
+  faqsCreated            Faq[]
+
+  @@index([role, status])
+  @@index([fullName])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model ClientProfile {
+  userId    Int      @id
+  city      String?  @db.VarChar(80)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  consultations Consultation[]
+  cases         Case[]
+  appointments  Appointment[]
+  reviews       Review[]
+  payments      Payment[]
+  conversations Conversation[]
+
+  @@map("client_profiles")
+}
+
+model LawyerProfile {
+  userId             Int                @id
+  barEmail           String             @unique @db.VarChar(190)
+  age                Int                @db.UnsignedTinyInt
+  title              String?            @db.VarChar(120)
+  bio                String?            @db.Text
+  languages          String             @default("Arabic, English") @db.VarChar(120)
+  yearsExperience    Int?               @db.UnsignedTinyInt
+  location           String             @default("Egypt") @db.VarChar(120)
+  consultationMode   ConsultationMode   @default(BOTH)
+  consultationFee    Decimal?           @db.Decimal(12, 2)
+  currency           String             @default("EGP") @db.Char(3)
+  responseTime       String?            @db.VarChar(60)
+  photoKey           String?            @db.VarChar(255)
+  verificationStatus VerificationStatus @default(DRAFT)
+  rejectionReason    String?            @db.VarChar(300)
+  submittedAt        DateTime?
+  reviewedById       Int?
+  reviewedAt         DateTime?
+  ratingAvg          Decimal            @default(0) @db.Decimal(3, 2) // cache, updated with each review
+  ratingCount        Int                @default(0)
+  isPremium          Boolean            @default(false)
+  premiumUntil       DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  user                  User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy            User?                  @relation("VerificationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  specializations       LawyerSpecialization[]
+  verificationDocuments VerificationDocument[]
+  availability          LawyerAvailability[]
+  consultations         Consultation[]
+  cases                 Case[]
+  appointments          Appointment[]
+  reviews               Review[]
+  payments              Payment[]
+  escrowTransactions    EscrowTransaction[]
+  payouts               Payout[]
+  conversations         Conversation[]
+
+  @@index([verificationStatus, ratingAvg])
+  @@index([reviewedById])
+  @@fulltext([title, bio]) // name search uses users.fullName
+  @@map("lawyer_profiles")
+}
+
+model Specialization {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique @db.VarChar(80)
+  slug      String   @unique @db.VarChar(80)
+  createdAt DateTime @default(now())
+
+  lawyers LawyerSpecialization[]
+
+  @@map("specializations")
+}
+
+model LawyerSpecialization {
+  lawyerId         Int
+  specializationId Int
+
+  lawyer         LawyerProfile  @relation(fields: [lawyerId], references: [userId], onDelete: Cascade)
+  specialization Specialization @relation(fields: [specializationId], references: [id], onDelete: Cascade)
+
+  @@id([lawyerId, specializationId])
+  @@index([specializationId])
+  @@map("lawyer_specializations")
+}
+
+model VerificationDocument {
+  id           Int                 @id @default(autoincrement())
+  lawyerId     Int
+  type         VerificationDocType
+  originalName String              @db.VarChar(200)
+  storageKey   String              @unique @db.VarChar(255)
+  mimeType     String              @db.VarChar(100)
+  sizeBytes    Int                 @db.UnsignedInt
+  sha256       String              @db.Char(64)
+  uploadedAt   DateTime            @default(now())
+
+  lawyer LawyerProfile @relation(fields: [lawyerId], references: [userId], onDelete: Cascade)
+
+  @@index([lawyerId])
+  @@map("verification_documents")
+}
+
+model RefreshToken {
+  id           Int       @id @default(autoincrement())
+  userId       Int
+  tokenHash    String    @unique @db.Char(64) // SHA-256 of the raw token; the raw token is never stored
+  familyId     String    @db.Char(36) // all rotations of one login share a family
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById Int?      @unique
+  userAgent    String?   @db.VarChar(255)
+  ip           String?   @db.VarChar(45)
+  createdAt    DateTime  @default(now())
+
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  replacedBy RefreshToken? @relation("TokenRotation", fields: [replacedById], references: [id], onDelete: SetNull)
+  replaces   RefreshToken? @relation("TokenRotation")
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+// ============================================================================
+// Legal work
+// ============================================================================
+
+model Consultation {
+  id             Int                @id @default(autoincrement())
+  clientId       Int
+  lawyerId       Int
+  issueType      IssueType
+  subject        String?            @db.VarChar(120) // null only on requests made before this field existed
+  requestedStart DateTime
+  mode           ConsultationMode   @default(ONLINE)
+  description    String             @db.VarChar(500)
+  status         ConsultationStatus @default(PENDING)
+  responseNote   String?            @db.VarChar(500)
+  respondedAt    DateTime?
+  cancelReason   String?            @db.VarChar(300)
+  cancelledAt    DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  client        ClientProfile  @relation(fields: [clientId], references: [userId], onDelete: Restrict)
+  lawyer        LawyerProfile  @relation(fields: [lawyerId], references: [userId], onDelete: Restrict)
+  case          Case?
+  review        Review?
+  appointments  Appointment[]
+  documents     Document[]
+  payments      Payment[]
+  complaints    Complaint[]
+  conversations Conversation[]
+
+  @@index([clientId, createdAt])
+  @@index([lawyerId, status, requestedStart])
+  @@map("consultations")
+}
+
+model Case {
+  id             Int        @id @default(autoincrement())
+  consultationId Int?       @unique
+  clientId       Int
+  lawyerId       Int
+  title          String     @db.VarChar(120)
+  status         CaseStatus @default(OPEN)
+  nextAction     String?    @db.VarChar(120)
+  dueDate        DateTime?  @db.Date
+  closedAt       DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  consultation Consultation? @relation(fields: [consultationId], references: [id], onDelete: Restrict)
+  client       ClientProfile @relation(fields: [clientId], references: [userId], onDelete: Restrict)
+  lawyer       LawyerProfile @relation(fields: [lawyerId], references: [userId], onDelete: Restrict)
+  updates      CaseUpdate[]
+  appointments Appointment[]
+  documents    Document[]
+
+  @@index([lawyerId, status, updatedAt])
+  @@index([clientId, updatedAt])
+  @@map("cases")
+}
+
+model CaseUpdate {
+  id              Int      @id @default(autoincrement())
+  caseId          Int
+  authorId        Int
+  note            String   @db.VarChar(1000)
+  visibleToClient Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  case   Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([caseId, createdAt])
+  @@index([authorId])
+  @@map("case_updates")
+}
+
+model Appointment {
+  id             Int               @id @default(autoincrement())
+  clientId       Int
+  lawyerId       Int
+  caseId         Int?
+  consultationId Int?
+  label          String            @db.VarChar(120)
+  startsAt       DateTime
+  endsAt         DateTime
+  mode           ConsultationMode  @default(ONLINE)
+  status         AppointmentStatus @default(SCHEDULED)
+  cancelReason   String?           @db.VarChar(300)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  client       ClientProfile @relation(fields: [clientId], references: [userId], onDelete: Restrict)
+  lawyer       LawyerProfile @relation(fields: [lawyerId], references: [userId], onDelete: Restrict)
+  case         Case?         @relation(fields: [caseId], references: [id], onDelete: SetNull)
+  consultation Consultation? @relation(fields: [consultationId], references: [id], onDelete: SetNull)
+
+  @@index([lawyerId, startsAt])
+  @@index([clientId, startsAt])
+  @@index([caseId])
+  @@index([consultationId])
+  @@map("appointments")
+}
+
+model LawyerAvailability {
+  id        Int      @id @default(autoincrement())
+  lawyerId  Int
+  weekday   Int      @db.UnsignedTinyInt // 0 = Sunday ... 6 = Saturday
+  startTime DateTime @db.Time(0)
+  endTime   DateTime @db.Time(0)
+
+  lawyer LawyerProfile @relation(fields: [lawyerId], references: [userId], onDelete: Cascade)
+
+  @@unique([lawyerId, weekday, startTime])
+  @@map("lawyer_availability")
+}
+
+model Review {
+  id             Int          @id @default(autoincrement())
+  consultationId Int          @unique // one review per completed consultation
+  clientId       Int
+  lawyerId       Int
+  rating         Int          @db.UnsignedTinyInt // 1-5, CHECK constraint in migration
+  comment        String?      @db.VarChar(1000)
+  status         ReviewStatus @default(PUBLISHED)
+  lawyerReply    String?      @db.VarChar(1000) // the lawyer's public answer
+  repliedAt      DateTime?
+  reportReason   String?      @db.VarChar(300) // lawyer asked admins to check this review
+  reportedAt     DateTime? // cleared when an admin decides
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  consultation Consultation  @relation(fields: [consultationId], references: [id], onDelete: Restrict)
+  client       ClientProfile @relation(fields: [clientId], references: [userId], onDelete: Restrict)
+  lawyer       LawyerProfile @relation(fields: [lawyerId], references: [userId], onDelete: Restrict)
+
+  @@index([lawyerId, status, createdAt])
+  @@index([clientId])
+  @@index([reportedAt])
+  @@map("reviews")
+}
+
+model Document {
+  id             Int       @id @default(autoincrement())
+  ownerId        Int
+  consultationId Int?
+  caseId         Int?
+  originalName   String    @db.VarChar(200)
+  description    String?   @db.VarChar(200)
+  storageKey     String    @unique @db.VarChar(255)
+  mimeType       String    @db.VarChar(100)
+  sizeBytes      Int       @db.UnsignedInt
+  sha256         String    @db.Char(64)
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  owner        User                 @relation("DocumentOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  consultation Consultation?        @relation(fields: [consultationId], references: [id], onDelete: SetNull)
+  case         Case?                @relation(fields: [caseId], references: [id], onDelete: SetNull)
+  aiAnalyses   AiDocumentAnalysis[]
+
+  @@index([ownerId, createdAt])
+  @@index([consultationId])
+  @@index([caseId])
+  @@map("documents")
+}
+
+// ============================================================================
+// Chat (client <-> lawyer)
+// ============================================================================
+
+model Conversation {
+  id             Int      @id @default(autoincrement())
+  clientId       Int
+  lawyerId       Int
+  consultationId Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  client       ClientProfile @relation(fields: [clientId], references: [userId], onDelete: Restrict)
+  lawyer       LawyerProfile @relation(fields: [lawyerId], references: [userId], onDelete: Restrict)
+  consultation Consultation? @relation(fields: [consultationId], references: [id], onDelete: SetNull)
+  messages     Message[]
+
+  @@unique([clientId, lawyerId, consultationId])
+  @@index([lawyerId])
+  @@map("conversations")
+}
+
+model Message {
+  id             Int       @id @default(autoincrement())
+  conversationId Int
+  senderId       Int
+  body           String    @db.VarChar(2000)
+  readAt         DateTime?
+  createdAt      DateTime  @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation(fields: [senderId], references: [id], onDelete: Restrict)
+
+  @@index([conversationId, id])
+  @@index([senderId])
+  @@map("messages")
+}
+
+// ============================================================================
+// Support
+// ============================================================================
+
+model Complaint {
+  id                    Int               @id @default(autoincrement())
+  ref                   String?           @unique @db.VarChar(20) // "#LP-CMP-1001", set right after insert
+  userId                Int
+  subject               String            @db.VarChar(100)
+  category              ComplaintCategory
+  details               String            @db.VarChar(2000)
+  status                ComplaintStatus   @default(OPEN)
+  handlerTeam           HandlerTeam?
+  assignedAdminId       Int?
+  relatedConsultationId Int?
+  relatedPaymentId      Int?
+  resolvedAt            DateTime?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+
+  user                User                @relation("ComplaintAuthor", fields: [userId], references: [id], onDelete: Restrict)
+  assignedAdmin       User?               @relation("ComplaintAssignee", fields: [assignedAdminId], references: [id], onDelete: SetNull)
+  relatedConsultation Consultation?       @relation(fields: [relatedConsultationId], references: [id], onDelete: SetNull)
+  relatedPayment      Payment?            @relation(fields: [relatedPaymentId], references: [id], onDelete: SetNull)
+  responses           ComplaintResponse[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([assignedAdminId])
+  @@index([relatedConsultationId])
+  @@index([relatedPaymentId])
+  @@map("complaints")
+}
+
+model ComplaintResponse {
+  id          Int      @id @default(autoincrement())
+  complaintId Int
+  adminId     Int
+  message     String   @db.VarChar(2000)
+  createdAt   DateTime @default(now())
+
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  admin     User      @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([complaintId, createdAt])
+  @@index([adminId])
+  @@map("complaint_responses")
+}
+
+model Notification {
+  id        Int              @id @default(autoincrement())
+  userId    Int
+  type      NotificationType
+  title     String           @db.VarChar(120)
+  body      String           @db.VarChar(500)
+  link      String?          @db.VarChar(200) // frontend route, e.g. "#lawyer-cases"
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+  @@map("notifications")
+}
+
+model Faq {
+  id          Int      @id @default(autoincrement())
+  question    String   @db.VarChar(200)
+  answer      String   @db.Text
+  category    String?  @db.VarChar(60)
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdById Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([isPublished, sortOrder])
+  @@index([createdById])
+  @@map("faqs")
+}
+
+model ContactMessage {
+  id          Int           @id @default(autoincrement())
+  userId      Int?
+  fullName    String        @db.VarChar(80)
+  email       String        @db.VarChar(190)
+  message     String        @db.VarChar(2000)
+  status      ContactStatus @default(NEW)
+  handledById Int?
+  handledAt   DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  user      User? @relation("ContactSender", fields: [userId], references: [id], onDelete: SetNull)
+  handledBy User? @relation("ContactHandler", fields: [handledById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@index([handledById])
+  @@map("contact_messages")
+}
+
+model LegalResource {
+  id        Int               @id @default(autoincrement())
+  name      String            @db.VarChar(120)
+  kind      LegalResourceKind
+  sourceUrl String?           @db.VarChar(500)
+  enabled   Boolean           @default(true)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@map("legal_resources")
+}
+
+// ============================================================================
+// Money
+// ============================================================================
+
+model Payment {
+  id                Int            @id @default(autoincrement())
+  ref               String         @unique @db.VarChar(30)
+  clientId          Int
+  lawyerId          Int
+  consultationId    Int?
+  purpose           PaymentPurpose @default(CONSULTATION)
+  amount            Decimal        @db.Decimal(12, 2) // CHECK amount > 0 in migration
+  currency          String         @default("EGP") @db.Char(3)
+  provider          String         @db.VarChar(30)
+  providerPaymentId String?        @unique @db.VarChar(120)
+  idempotencyKey    String         @db.VarChar(80)
+  status            PaymentStatus  @default(PENDING)
+  failureReason     String?        @db.VarChar(300)
+  succeededAt       DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  client             ClientProfile       @relation(fields: [clientId], references: [userId], onDelete: Restrict)
+  lawyer             LawyerProfile       @relation(fields: [lawyerId], references: [userId], onDelete: Restrict)
+  consultation       Consultation?       @relation(fields: [consultationId], references: [id], onDelete: Restrict)
+  escrowTransactions EscrowTransaction[]
+  complaints         Complaint[]
+
+  @@unique([clientId, idempotencyKey])
+  @@index([lawyerId, status])
+  @@index([status, createdAt])
+  @@index([consultationId])
+  @@map("payments")
+}
+
+model EscrowTransaction {
+  id          Int          @id @default(autoincrement())
+  lawyerId    Int
+  paymentId   Int?
+  payoutId    Int?
+  type        EscrowTxType
+  amount      Decimal      @db.Decimal(12, 2) // always positive; the type gives the direction
+  currency    String       @default("EGP") @db.Char(3)
+  createdById Int? // admin who released/refunded; null for webhook-driven HOLD
+  note        String?      @db.VarChar(300)
+  createdAt   DateTime     @default(now())
+
+  lawyer    LawyerProfile @relation(fields: [lawyerId], references: [userId], onDelete: Restrict)
+  payment   Payment?      @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  payout    Payout?       @relation(fields: [payoutId], references: [id], onDelete: Restrict)
+  createdBy User?         @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  // A payment can be held once, and then either released once or refunded once.
+  @@unique([paymentId, type])
+  @@index([lawyerId, type])
+  @@index([payoutId])
+  @@index([createdById])
+  @@map("escrow_transactions")
+}
+
+model Payout {
+  id          Int          @id @default(autoincrement())
+  lawyerId    Int
+  amount      Decimal      @db.Decimal(12, 2)
+  currency    String       @default("EGP") @db.Char(3)
+  status      PayoutStatus @default(REQUESTED)
+  provider    String?      @db.VarChar(30)
+  providerRef String?      @unique @db.VarChar(120)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  lawyer             LawyerProfile       @relation(fields: [lawyerId], references: [userId], onDelete: Restrict)
+  escrowTransactions EscrowTransaction[]
+
+  @@index([lawyerId, status])
+  @@map("payouts")
+}
+
+model WebhookEvent {
+  id          Int       @id @default(autoincrement())
+  provider    String    @db.VarChar(30)
+  eventId     String    @db.VarChar(120)
+  type        String    @db.VarChar(80)
+  payload     Json
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@unique([provider, eventId]) // same event delivered twice is processed once
+  @@map("webhook_events")
+}
+
+// ============================================================================
+// AI and audit
+// ============================================================================
+
+model AiSearchHistory {
+  id          Int             @id @default(autoincrement())
+  userId      Int
+  query       String          @db.VarChar(1000)
+  resultCount Int             @default(0)
+  results     Json?
+  provider    String          @db.VarChar(40)
+  latencyMs   Int?
+  status      AiRequestStatus
+  errorCode   String?         @db.VarChar(60)
+  createdAt   DateTime        @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("ai_search_history")
+}
+
+model AiDocumentAnalysis {
+  id          Int             @id @default(autoincrement())
+  userId      Int
+  documentId  Int?
+  inputSha256 String          @db.Char(64)
+  inputChars  Int
+  entities    Json?
+  provider    String          @db.VarChar(40)
+  latencyMs   Int?
+  status      AiRequestStatus
+  errorCode   String?         @db.VarChar(60)
+  createdAt   DateTime        @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([documentId])
+  @@index([createdAt])
+  @@map("ai_document_analyses")
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorId    Int?
+  action     String   @db.VarChar(60) // e.g. "lawyer.approve", "escrow.release"
+  entityType String   @db.VarChar(40)
+  entityId   String   @db.VarChar(40)
+  before     Json?
+  after      Json?
+  ip         String?  @db.VarChar(45)
+  requestId  String?  @db.Char(36)
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

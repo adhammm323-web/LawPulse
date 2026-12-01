@@ -1,0 +1,62 @@
+<!-- ---------- Admin: lawyer management ---------- -->
+<section class="page-view" id="admin-lawyers">
+  <header class="page-header bg-white rounded-4 p-4 mb-4">
+    <h1>Lawyer Management</h1>
+    <p>Review registration requests and bar association cards, then approve or reject.</p>
+  </header>
+  <div class="bg-white rounded-4 p-4">
+    <div class="section-title-row">
+      <div class="tabs" id="lawyerTabs" role="tablist">
+        <button type="button" class="active" data-tab="pending">Pending</button>
+        <button type="button" data-tab="approved">Approved</button>
+        <button type="button" data-tab="rejected">Rejected</button>
+      </div>
+    </div>
+    <div class="ui-scroll-table mt-3">
+      <table class="data-table" data-filterable>
+        <thead>
+          <tr>
+            <th>Lawyer</th>
+            <th>Bar email</th>
+            <th>Age</th>
+            <th>Submitted</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="aLawyersBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="mt-4 bg-white rounded-4 p-4">
+    <div class="section-title-row">
+      <div>
+        <h3>Practice areas</h3>
+        <p class="text-secondary">
+          The specializations lawyers can choose. One that lawyers still use can be renamed
+          but not deleted.
+        </p>
+      </div>
+      <button
+        type="button"
+        class="btn btn-dark law-btn fw-semibold rounded-3"
+        id="addSpecBtn"
+      >
+        <i data-lucide="plus" class="ic"></i>Add practice area
+      </button>
+    </div>
+    <div class="ui-scroll-table mt-3">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Slug</th>
+            <th>Lawyers</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="aSpecsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>

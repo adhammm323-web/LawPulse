@@ -1,0 +1,75 @@
+<!-- ---------- Admin: AI & legal resources ---------- -->
+<section class="page-view" id="admin-ai">
+  <header class="page-header bg-white rounded-4 p-4 mb-4">
+    <h1>AI &amp; Legal Resources</h1>
+    <p>Manage the sources the AI uses and review how the tools are used.</p>
+  </header>
+  <div class="dashboard-stats row g-3">
+    <div class="col-6 col-lg-3">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="aiStatTotal">–</h3>
+        <p>AI Requests</p>
+        <small>Last 30 days</small>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="aiStatNer">–</h3>
+        <p>Documents Analyzed</p>
+        <small>Last 30 days</small>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="aiStatSearch">–</h3>
+        <p>Research Queries</p>
+        <small>Last 30 days</small>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="aiStatFailed">–</h3>
+        <p>Failed Requests</p>
+        <small id="aiStatProvider">All time</small>
+      </div>
+    </div>
+  </div>
+  <div class="mt-4 row g-4">
+    <div class="col-lg-7">
+      <div class="bg-white rounded-4 p-4 h-100">
+        <div class="section-title-row">
+          <div>
+            <h3>Legal resources</h3>
+            <p class="text-secondary">Turn a source on or off for the AI.</p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-dark law-btn fw-semibold rounded-3"
+            id="addResourceBtn"
+          >
+            <i data-lucide="plus" class="ic"></i>Add resource
+          </button>
+        </div>
+        <div class="ui-scroll-table mt-3">
+          <table class="data-table" data-filterable>
+            <thead>
+              <tr>
+                <th>Resource</th>
+                <th>Type</th>
+                <th>Enabled</th>
+              </tr>
+            </thead>
+            <tbody id="aResourcesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="rating-bars bg-white rounded-4 p-4 h-100">
+        <h3>Tool usage</h3>
+        <p class="text-secondary">Share of requests</p>
+        <div id="aiUsage"></div>
+      </div>
+    </div>
+  </div>
+</section>

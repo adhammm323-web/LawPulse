@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Law Pulse</title>
+
+    <!-- Styles, split by area. Order matters: a later rule wins over an earlier one. -->
+    <!-- 01-07: base, buttons, preloader, login screen, shared widgets -->
+    <link rel="stylesheet" href="./css/01-base.css" />
+    <link rel="stylesheet" href="./css/02-buttons.css" />
+    <link rel="stylesheet" href="./css/03-preloader.css" />
+    <link rel="stylesheet" href="./css/04-shared.css" />
+    <link rel="stylesheet" href="./css/05-auth.css" />
+    <link rel="stylesheet" href="./css/06-widgets.css" />
+    <link rel="stylesheet" href="./css/07-responsive-auth.css" />
+    <!-- 08-13: the portal (client, lawyer and admin pages) -->
+    <link rel="stylesheet" href="./css/08-portal-layout.css" />
+    <link rel="stylesheet" href="./css/09-sidebar.css" />
+    <link rel="stylesheet" href="./css/10-pages.css" />
+    <link rel="stylesheet" href="./css/11-responsive-portal.css" />
+    <link rel="stylesheet" href="./css/12-portal-components.css" />
+    <link rel="stylesheet" href="./css/13-directory-reviews.css" />
+
+    <!-- Libraries (deferred, they run in this order before the app code in js/) -->
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"
+      defer
+    ></script>
+    <!-- api.js = REST client for the Express API -->
+    <script src="./api.js" defer></script>
+    <!-- App code, split by feature. Order matters: core first, main last (it starts the app). -->
+    <script src="./js/core.js" defer></script>
+    <script src="./js/auth.js" defer></script>
+    <script src="./js/navigation.js" defer></script>
+    <script src="./js/directory.js" defer></script>
+    <script src="./js/forms.js" defer></script>
+    <script src="./js/client.js" defer></script>
+    <script src="./js/chat.js" defer></script>
+    <script src="./js/ai.js" defer></script>
+    <script src="./js/notifications.js" defer></script>
+    <script src="./js/lawyer.js" defer></script>
+    <script src="./js/admin.js" defer></script>
+    <script src="./js/toolbar.js" defer></script>
+    <script src="./js/main.js" defer></script>
+  </head>
+
+  <body>
+    <!--
+      ⚠ الملف ده بيتولد أوتوماتيك من فولدر public/html/ (npm run build:html). عدّل في public/html/ مش هنا.
+
+      فهرس الصفحة (ابحث بـ Ctrl+F عن الـ id):
+        1) PRELOADER             شاشة التحميل                public/html/index.html
+        2) LOGIN / SIGN UP       #auth                        public/html/auth.html
+        3) PORTAL                #appContainer                public/html/portal/sidebar.html + footer.html
+             العميل:   #home #lawyers #profile #consultation #dashboard #chat #reviews #complaints #faq #contact   → public/html/client/
+             المحامي:  #lawyer-dashboard #lawyer-cases #lawyer-schedule #lawyer-rating #lawyer-premium #lawyer-escrow #lawyer-profile   → public/html/lawyer/
+             مشترك:    #ai-tools                                                                              → public/html/shared/
+             الأدمن:   #admin-overview #admin-lawyers #admin-clients #admin-complaints #admin-reviews #admin-payments #admin-ai   → public/html/admin/
+        4) MODAL ROOT            مكان النوافذ                public/html/index.html
+        5) TEMPLATES             قوالب بيتنسخوا من js/       public/html/templates.html
+      كل صفحة <section class="page-view" id="...">، واحدة بس بتظهر في المرة (js/navigation.js).
+    -->
+    <!-- ============ 1) PRELOADER (first thing the visitor sees) ============ -->
+    <div id="preloader">
+      <img alt="Law Pulse" class="preloader-img" src="./logo (3).png" />
+      <div class="spinner"></div>
+    </div>
+
+    <!-- @include auth.html -->
+
+    <!-- ============ 3) PORTAL (client, lawyer and admin share this shell) ============ -->
+    <div class="app-container hidden" id="appContainer">
+      <!-- Mobile top bar (phones / tablets) -->
+      <div class="mobile-bar">
+        <button type="button" class="mobile-menu-btn" data-menu aria-label="Open menu">
+          <i data-lucide="menu" class="ic lg"></i>
+        </button>
+        <span class="mobile-brand">Law Pulse</span>
+        <span class="mobile-user" id="mobileAvatar">LP</span>
+      </div>
+      <div class="sidebar-backdrop" data-close-menu></div>
+
+      <!-- @include portal/sidebar.html -->
+
+      <!-- ================= Main Content ================= -->
+      <main class="main-content">
+        <!-- @include client/home.html -->
+
+        <!-- @include client/lawyers.html -->
+
+        <!-- @include client/lawyer-profile.html -->
+
+        <!-- @include client/consultation.html -->
+
+        <!-- @include client/dashboard.html -->
+
+        <!-- @include client/chat.html -->
+
+        <!-- @include client/faq.html -->
+
+        <!-- @include client/reviews.html -->
+
+        <!-- @include client/complaints.html -->
+
+        <!-- @include client/contact.html -->
+
+        <!-- @include lawyer/dashboard.html -->
+
+        <!-- @include lawyer/cases.html -->
+
+        <!-- @include lawyer/schedule.html -->
+
+        <!-- @include lawyer/rating.html -->
+
+        <!-- @include lawyer/premium.html -->
+
+        <!-- @include lawyer/escrow.html -->
+
+        <!-- @include lawyer/profile.html -->
+
+        <!-- @include shared/ai-tools.html -->
+
+        <!-- @include admin/toolbar.html -->
+
+        <!-- @include admin/overview.html -->
+
+        <!-- @include admin/lawyers.html -->
+
+        <!-- @include admin/clients.html -->
+
+        <!-- @include admin/complaints.html -->
+
+        <!-- @include admin/reviews.html -->
+
+        <!-- @include admin/payments.html -->
+
+        <!-- @include admin/ai.html -->
+      </main>
+
+      <!-- @include portal/footer.html -->
+    </div>
+
+    <!-- ============ 4) MODAL ROOT ============ -->
+    <div id="modalRoot"></div>
+
+    <!-- =====================================================================
+         5) TEMPLATES (inert until the code in js/ clones them)
+         ===================================================================== -->
+
+    <!-- @include templates.html -->
+  </body>
+</html>

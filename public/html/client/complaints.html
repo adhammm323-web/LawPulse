@@ -1,0 +1,79 @@
+<!-- ================= Complaints ================= -->
+<section class="page-view" id="complaints">
+  <header class="page-header bg-white rounded-4 p-4 mb-4">
+    <h1>Complaints &amp; Suggestions</h1>
+    <p>Submit feedback and keep the important details clear for the support team.</p>
+  </header>
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="bg-white rounded-4 p-4 h-100">
+        <h3>Submit a complaint or suggestion</h3>
+        <form class="mt-4" id="complaintForm" novalidate>
+          <div class="mb-3">
+            <label for="complaintSubject">Subject</label>
+            <input
+              type="text"
+              class="form-control shadow-none"
+              id="complaintSubject"
+              name="subject"
+              placeholder="Complaint or suggestion title"
+              maxlength="100"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="complaintCategory">Category</label>
+            <select class="form-control shadow-none" id="complaintCategory" name="category">
+              <option value="">Select category</option>
+              <option>Platform Issue</option>
+              <option>Consultation</option>
+              <option>Payment / Escrow</option>
+              <option>Lawyer Service</option>
+              <option>Suggestion</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="complaintDetails">Details</label>
+            <textarea
+              class="form-control shadow-none"
+              id="complaintDetails"
+              name="details"
+              placeholder="Write details..."
+              rows="5"
+              maxlength="600"
+            ></textarea>
+          </div>
+          <button class="btn btn-dark law-btn fw-semibold rounded-3" type="submit">
+            Submit
+          </button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="bg-white rounded-4 p-4 h-100">
+        <h3>Before submitting</h3>
+        <div class="check-list mt-4">
+          <p>✓ Mention the related request or case when available.</p>
+          <p>✓ Describe what happened in a clear order.</p>
+          <p>✓ Avoid sharing passwords or sensitive login details.</p>
+          <p>✓ Add the result you expect from the support team.</p>
+        </div>
+        <div class="support-note bg-dark text-white rounded-3 p-3">
+          <strong>Support review</strong>
+          <span
+            >Your submission will appear with a reference number after it is
+            registered.</span
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-4 bg-white rounded-4 p-4">
+    <div class="section-title-row">
+      <div>
+        <h3>Your submissions</h3>
+        <p class="text-secondary">Status updates from the support team appear here.</p>
+      </div>
+    </div>
+    <div id="cComplaints" aria-live="polite"></div>
+  </div>
+</section>

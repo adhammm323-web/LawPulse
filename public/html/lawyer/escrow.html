@@ -1,0 +1,83 @@
+<!-- ================= Escrow ================= -->
+<section class="page-view" id="lawyer-escrow">
+  <header class="page-header bg-white rounded-4 p-4 mb-4">
+    <h1>Receive from Escrow</h1>
+    <p>Review available funds, pending releases and recent payment activity.</p>
+  </header>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="dark-card bg-dark text-white rounded-4 p-4 h-100">
+        <span class="eyebrow">AVAILABLE BALANCE</span>
+        <h2 id="escAvailable">–</h2>
+        <p>Released funds not yet paid out to you.</p>
+        <button
+          type="button"
+          class="mt-4 btn btn-dark law-btn fw-semibold rounded-3"
+          id="withdrawBtn"
+        >
+          Withdraw Funds
+        </button>
+        <small class="d-block mt-2" id="withdrawNote"></small>
+      </div>
+    </div>
+    <div class="col-sm-6 col-md-4">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="escPending">–</h3>
+        <p>Held in Escrow</p>
+        <small>Waiting for release by the Law Pulse team</small>
+      </div>
+    </div>
+    <div class="col-sm-6 col-md-4">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="escTotal">–</h3>
+        <p>Total Released</p>
+        <small>All escrow releases to you</small>
+      </div>
+    </div>
+  </div>
+  <div class="mt-4 bg-white rounded-4 p-4">
+    <h3>Recent Transactions</h3>
+    <div class="ui-scroll-table mt-3">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Client</th>
+            <th>Status</th>
+            <th class="num">Amount</th>
+          </tr>
+        </thead>
+        <tbody id="escBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="mt-4 bg-white rounded-4 p-4">
+    <h3>How release works</h3>
+    <div class="timeline-list mt-4">
+      <div>
+        <b>1</b>
+        <span
+          ><strong>Service starts</strong
+          ><small
+            >The payment remains in escrow while the legal service is being
+            delivered.</small
+          ></span
+        >
+      </div>
+      <div>
+        <b>2</b>
+        <span
+          ><strong>Completion confirmed</strong
+          ><small>The service reaches the required completion stage.</small></span
+        >
+      </div>
+      <div>
+        <b>3</b>
+        <span
+          ><strong>Funds become available</strong
+          ><small>The released amount moves to the available balance.</small></span
+        >
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,77 @@
+<!-- ================= Client Dashboard ================= -->
+<section class="page-view" id="dashboard">
+  <header class="page-header bg-white rounded-4 p-4 mb-4">
+    <h1>Client Dashboard</h1>
+    <p>Manage consultations, legal requests and important case activity.</p>
+  </header>
+  <div class="dashboard-stats row g-3">
+    <div class="col-sm-6 col-md-4">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="cStatActive">–</h3>
+        <p>Active Requests</p>
+        <small>Pending or accepted</small>
+      </div>
+    </div>
+    <div class="col-sm-6 col-md-4">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="cStatUpcoming">–</h3>
+        <p>Upcoming Consultations</p>
+        <small>Scheduled from today</small>
+      </div>
+    </div>
+    <div class="col-sm-12 col-md-4">
+      <div class="info-card stat-card bg-light border rounded-3 p-3 h-100">
+        <h3 class="gold-text fw-bold" id="cStatDocs">–</h3>
+        <p>Shared Documents</p>
+        <small>Tap a document to open it</small>
+      </div>
+    </div>
+  </div>
+  <div class="mt-4 row g-4">
+    <div class="col-lg-6">
+      <div class="bg-white rounded-4 p-4 h-100">
+        <div class="section-title-row">
+          <div>
+            <h3>Recent Requests</h3>
+            <p class="text-secondary">Your latest legal consultation activity.</p>
+          </div>
+          <a class="btn btn-light border btn-sm fw-semibold rounded-3" href="#lawyers"
+            >New request</a
+          >
+        </div>
+        <div id="cRecentRequests" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="bg-white rounded-4 p-4 h-100">
+        <h3>Upcoming Consultation</h3>
+        <div class="mt-4" id="cUpcoming"></div>
+        <a
+          class="d-inline-block mt-4 btn btn-dark law-btn fw-semibold rounded-3"
+          href="#chat"
+          >Open Chat</a
+        >
+      </div>
+    </div>
+  </div>
+  <div class="mt-4 bg-white rounded-4 p-4">
+    <div class="section-title-row">
+      <div>
+        <h3>Documents</h3>
+        <p class="text-secondary">
+          PDF, JPG, PNG or DOCX, up to 10 MB. Only you and your lawyer can open them.
+        </p>
+      </div>
+      <label class="btn btn-light border btn-sm fw-semibold rounded-3 mb-0" for="docUpload"
+        >Upload</label
+      >
+      <input
+        class="visually-hidden"
+        type="file"
+        id="docUpload"
+        accept=".pdf,.png,.jpg,.jpeg,.docx"
+      />
+    </div>
+    <div class="mt-4 row g-3" id="cDocuments"></div>
+  </div>
+</section>

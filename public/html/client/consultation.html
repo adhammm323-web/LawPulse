@@ -1,0 +1,145 @@
+<!-- ================= Consultation ================= -->
+<section class="page-view" id="consultation">
+  <header class="page-header bg-white rounded-4 p-4 mb-4">
+    <h1>Request Consultation</h1>
+    <p>
+      Book an appointment with
+      <span class="gold-text fw-bold" id="consultationLawyerName">your selected lawyer</span
+      >.
+    </p>
+  </header>
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="bg-white rounded-4 p-4 h-100">
+        <h3>Consultation Request</h3>
+        <p class="text-secondary">
+          Add the basic case details so the lawyer can review your request.
+        </p>
+        <p class="small text-secondary mb-0" id="consultationHours"></p>
+        <form class="row g-3 mt-1" id="consultationForm" novalidate>
+          <div class="col-md-6">
+            <label for="consultationName">Full Name</label>
+            <input
+              type="text"
+              class="form-control shadow-none"
+              id="consultationName"
+              name="fullName"
+              placeholder="Enter your name"
+              autocomplete="name"
+            />
+          </div>
+          <div class="col-md-6">
+            <label for="consultationIssue">Issue Type</label>
+            <select
+              class="form-control shadow-none"
+              id="consultationIssue"
+              name="issueType"
+            >
+              <option value="">Select issue type</option>
+              <option>Criminal</option>
+              <option>Family</option>
+              <option>Business</option>
+              <option>Contract Review</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label for="consultationSubject">Subject</label>
+            <input
+              type="text"
+              class="form-control shadow-none"
+              id="consultationSubject"
+              name="subject"
+              maxlength="120"
+              placeholder="e.g. Reviewing a rental contract"
+            />
+          </div>
+          <div class="col-md-6">
+            <label for="consultationDate">Date</label>
+            <input
+              class="form-control shadow-none"
+              id="consultationDate"
+              name="date"
+              type="date"
+            />
+          </div>
+          <div class="col-md-6">
+            <label for="consultationTime">Time</label>
+            <input
+              class="form-control shadow-none"
+              id="consultationTime"
+              name="time"
+              type="time"
+            />
+          </div>
+          <div class="col-12">
+            <label for="consultationMode">Meeting type</label>
+            <select class="form-control shadow-none" id="consultationMode" name="mode">
+              <option value="ONLINE">Online</option>
+              <option value="IN_PERSON">In person</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label for="consultationDescription">Description</label>
+            <textarea
+              class="form-control shadow-none"
+              id="consultationDescription"
+              name="description"
+              placeholder="Briefly describe your case..."
+              rows="4"
+              maxlength="500"
+            ></textarea>
+          </div>
+          <div class="col-12">
+            <label for="consultationFiles">Supporting documents (optional)</label>
+            <input
+              class="form-control shadow-none"
+              id="consultationFiles"
+              type="file"
+              multiple
+              accept=".pdf,.png,.jpg,.jpeg,.docx"
+            />
+            <small class="text-secondary"
+              >Up to 3 files · PDF, JPG, PNG or DOCX · only you and this lawyer can open
+              them.</small
+            >
+          </div>
+          <div class="col-12">
+            <button class="w-100 btn btn-dark law-btn fw-semibold rounded-3" type="submit">
+              Send Request
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="bg-white rounded-4 p-4 h-100">
+        <h3>What happens next?</h3>
+        <div class="timeline-list mt-4">
+          <div>
+            <b>1</b>
+            <span
+              ><strong>Request review</strong
+              ><small>The lawyer reviews the information you submitted.</small></span
+            >
+          </div>
+          <div>
+            <b>2</b>
+            <span
+              ><strong>Confirmation</strong
+              ><small
+                >You receive confirmation when the appointment is accepted.</small
+              ></span
+            >
+          </div>
+          <div>
+            <b>3</b>
+            <span
+              ><strong>Consultation</strong
+              ><small>Meet at the agreed date and discuss your legal matter.</small></span
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,69 @@
+<!-- ================= Lawyer Schedule ================= -->
+<section class="page-view" id="lawyer-schedule">
+  <header class="page-header bg-white rounded-4 p-4 mb-4">
+    <h1>Update Case &amp; Schedule</h1>
+    <p>Add case notes, review appointments and plan your upcoming work.</p>
+  </header>
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="bg-white rounded-4 p-4 h-100">
+        <h3>Add Case Update</h3>
+        <form class="mt-4" id="caseUpdateForm" novalidate>
+          <div class="mb-3">
+            <label for="caseSelect">Case</label>
+            <select class="form-control shadow-none" id="caseSelect" name="caseId">
+              <option value="">Select case</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="caseNotes">Case Notes</label>
+            <textarea
+              class="form-control shadow-none"
+              id="caseNotes"
+              name="caseNotes"
+              placeholder="Add procedures or case updates..."
+              rows="4"
+              maxlength="600"
+            ></textarea>
+          </div>
+          <div class="mb-3">
+            <label for="nextAppointment">Next Appointment</label>
+            <input
+              class="form-control shadow-none"
+              id="nextAppointment"
+              name="nextAppointment"
+              type="datetime-local"
+            />
+          </div>
+          <button class="btn btn-dark law-btn fw-semibold rounded-3" type="submit">
+            Save Data
+          </button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="bg-white rounded-4 p-4 h-100">
+        <h3>Upcoming Appointments</h3>
+        <div class="schedule-list mt-4" id="lUpcoming" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-4 bg-white rounded-4 p-4">
+    <div class="section-title-row">
+      <div>
+        <h3>Weekly availability</h3>
+        <p class="text-secondary">
+          Clients can only request times inside these hours (Cairo time).
+        </p>
+      </div>
+      <button
+        type="button"
+        class="btn btn-light border btn-sm fw-semibold rounded-3"
+        id="editAvailabilityBtn"
+      >
+        Edit hours
+      </button>
+    </div>
+    <div class="availability-grid mt-4" id="availabilityGrid"></div>
+  </div>
+</section>
