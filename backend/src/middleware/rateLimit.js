@@ -30,14 +30,32 @@ const apiLimiter = limiter({
   message: "Too many requests. Please slow down.",
 });
 
-// Login: per IP + email, so one attacker cannot brute-force one account
+/** The email exactly as validation will see it (trimmed + lower-cased), so " Victim@x.com " and
+    "victim@x.com" share one counter. Without this, padding the email with spaces gave an attacker a
+    fresh 5-attempt budget for the same account on every request. Non-strings share one bucket. */
+function loginEmailKey(body) {
+  const value = body?.email;
+  return typeof value === "string" ? value.trim().toLowerCase() : "<invalid>";
+}
+
+// Login, layer 1: per IP + email, so one attacker cannot brute-force one account
 // and one shared IP does not lock out everybody.
 const loginLimiter = limiter({
   windowMs: 15 * 60 * 1000,
   limit: 5,
   message: "Too many failed login attempts. Please try again in 15 minutes.",
   countOnlyRejected: true,
-  keyGenerator: (req) => `${rateLimit.ipKeyGenerator(req.ip)}|${String(req.body?.email || "").toLowerCase()}`,
+  keyGenerator: (req) => `${rateLimit.ipKeyGenerator(req.ip)}|${loginEmailKey(req.body)}`,
+});
+
+// Login, layer 2: failed logins per IP across ALL emails (stops password spraying: one password
+// tried against many accounts). High enough for an office or campus behind one NAT.
+const loginIpLimiter = limiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  message: "Too many failed login attempts from this network. Please try again in 15 minutes.",
+  countOnlyRejected: true,
+  keyGenerator: (req) => rateLimit.ipKeyGenerator(req.ip),
 });
 
 // Public forms (contact, register).
@@ -47,4 +65,4 @@ const formLimiter = limiter({
   message: "Too many submissions. Please try again later.",
 });
 
-module.exports = { apiLimiter, loginLimiter, formLimiter, limiter };
+module.exports = { apiLimiter, loginLimiter, loginIpLimiter, formLimiter, limiter, loginEmailKey };

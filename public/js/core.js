@@ -225,14 +225,16 @@ function toast(message) {
   refreshIcons();
   setTimeout(() => node.remove(), 2600);
 }
+// SweetAlert2 renders `title` as HTML, so every title goes through `titleText` (plain text):
+// titles can contain names and other text that users typed.
 function alertSuccess(title, text) {
-  if (window.Swal) return window.Swal.fire({ ...SWAL_DEFAULTS, icon: "success", title, text });
+  if (window.Swal) return window.Swal.fire({ ...SWAL_DEFAULTS, icon: "success", titleText: title, text });
   toast(title);
 }
 /** يعرض رسالة الخطأ اللي جاية من السيرفر في نافذة. */
 function alertError(err, title) {
   const text = (err && err.message) || String(err);
-  if (window.Swal) return window.Swal.fire({ ...SWAL_DEFAULTS, icon: "error", title: title || "Something went wrong", text });
+  if (window.Swal) return window.Swal.fire({ ...SWAL_DEFAULTS, icon: "error", titleText: title || "Something went wrong", text });
   toast(text);
 }
 /** نافذة تأكيد (نعم / لأ). بترجع true لو المستخدم وافق. */
@@ -241,7 +243,7 @@ async function confirmAction(title, text, confirmText) {
   const result = await window.Swal.fire({
     ...SWAL_DEFAULTS,
     icon: "question",
-    title,
+    titleText: title,
     text,
     showCancelButton: true,
     confirmButtonText: confirmText || "Confirm",
