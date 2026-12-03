@@ -32,22 +32,36 @@ app.use((req, res, next) => {
 });
 if (!env.isTest) {
   morgan.token("id", (req) => req.id);
-  app.use(morgan(env.isProduction ? ":id :remote-addr :method :url :status :response-time ms" : "dev"));
+  // Path only: query strings can carry personal data (search terms, ?reason=...), which must not reach the logs.
+  morgan.token("path", (req) => req.originalUrl.split("?")[0]);
+  app.use(morgan(env.isProduction ? ":id :remote-addr :method :path :status :response-time ms" : "dev"));
 }
 
 // ---------- security ----------
-// The web app (../public) uses two pinned CDN libraries (Lucide icons, SweetAlert2); everything else is same-origin.
+// The web app (../public) uses two CDN libraries (Lucide icons, SweetAlert2); everything else is same-origin.
+// Each CDN source is pinned to the exact package version folder, not the whole host: allowing all of
+// unpkg.com / cdn.jsdelivr.net would let an injected <script> load ANY npm package and bypass the CSP.
+// Keep these in sync with the <script> tags in public/html/index.html.
+const CDN_SCRIPTS = [
+  "https://unpkg.com/lucide@0.460.0/dist/umd/",
+  "https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/",
+];
 app.use(
   helmet({
     contentSecurityPolicy: {
       directives: {
-        "script-src": ["'self'", "https://unpkg.com", "https://cdn.jsdelivr.net"],
+        "script-src": ["'self'", ...CDN_SCRIPTS],
         "img-src": ["'self'", "data:", "blob:"],
         "connect-src": ["'self'"],
       },
     },
   }),
 );
+// Browser features the app never uses are switched off for the page and any frame.
+app.use((req, res, next) => {
+  res.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
+  next();
+});
 app.use(
   cors({
     origin(origin, callback) {

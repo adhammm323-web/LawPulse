@@ -13,6 +13,7 @@ const storage = require("../../services/storage");
 const { audit } = require("../../services/audit");
 const { notify, notifyAdmins } = require("../../services/notify");
 const { buildMeta } = require("../../utils/pagination");
+const { lockLawyer } = require("../../services/booking");
 
 const MAX_DOCUMENTS = 10;
 const DOC_SELECT = { id: true, type: true, originalName: true, mimeType: true, sizeBytes: true, uploadedAt: true };
@@ -62,7 +63,14 @@ async function uploadDocument(lawyerId, file, { type }) {
 
   const stored = await storage.save(file, storage.VERIFICATION_TYPES, "verification");
   try {
-    return await prisma.verificationDocument.create({ data: { lawyerId, type, ...stored }, select: DOC_SELECT });
+    // Re-check under a row lock: without it, parallel uploads all pass the count above and
+    // the 10-document cap can be exceeded (storage exhaustion).
+    return await prisma.$transaction(async (tx) => {
+      await lockLawyer(tx, lawyerId);
+      const count = await tx.verificationDocument.count({ where: { lawyerId } });
+      if (count >= MAX_DOCUMENTS) throw ApiError.conflict(`You can upload at most ${MAX_DOCUMENTS} verification documents.`);
+      return tx.verificationDocument.create({ data: { lawyerId, type, ...stored }, select: DOC_SELECT });
+    });
   } catch (err) {
     await storage.remove(stored.storageKey).catch(() => {});
     throw err;

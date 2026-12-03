@@ -86,7 +86,8 @@ describe("web app", () => {
     expect(res.status).toBe(200);
     expect(res.text).toContain("<title>Law Pulse</title>");
     const csp = res.headers["content-security-policy"];
-    expect(csp).toContain("script-src 'self' https://unpkg.com https://cdn.jsdelivr.net");
+    // CDN sources are pinned to the exact package folders (SECURITY_AUDIT.md, SEC-03).
+    expect(csp).toContain("script-src 'self' https://unpkg.com/lucide@0.460.0/dist/umd/ https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/");
     expect(csp).toContain("script-src-attr 'none'");
     expect((await request(app).get("/api.js")).status).toBe(200);
     // the app code is split into ordered files under public/js/

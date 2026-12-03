@@ -27,6 +27,17 @@ it("returns 429 after 5 failed logins for the same email, but not for another em
   expect((await attempt(uniqueEmail("other"))).status).toBe(401);
 });
 
+it("SEC-01: padding or re-casing the email does not give a fresh attempt budget for the same account", async () => {
+  const target = uniqueEmail("padded");
+  const variants = [target, " " + target, target + " ", target.toUpperCase(), "\t" + target + "  "];
+  const attempt = (email) => request(app).post("/api/v1/auth/login").send({ email, password: "WrongPass9" });
+
+  for (const email of variants) expect((await attempt(email)).status).toBe(401);
+  const blocked = await attempt("  " + target.toUpperCase() + " ");
+  expect(blocked.status).toBe(429);
+  expect(blocked.body.message).toMatch(/too many failed login attempts/i);
+});
+
 it("does not count successful logins, so a real user is never locked out", async () => {
   const user = await registerClient();
   const login = () => request(app).post("/api/v1/auth/login").send({ email: user.email, password: user.password });
