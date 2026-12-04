@@ -41,6 +41,18 @@ describe("case access", () => {
     expect(res.body.data.map((c) => c.id)).toEqual([caseId]);
     expect(res.body.meta.counts).toEqual({ OPEN: 0, IN_PROGRESS: 1, UNDER_REVIEW: 0, CLOSED: 0 });
   });
+
+  it("client case list shows only the client's own cases; lawyers cannot use it", async () => {
+    const { lawyer, client, caseId } = await openCase();
+    const other = await registerClient();
+    const mine = await request(app).get("/api/v1/clients/cases").set(auth(client.token));
+    expect(mine.status).toBe(200);
+    expect(mine.body.data.map((c) => c.id)).toEqual([caseId]);
+    expect(mine.body.data[0].lawyer.fullName).toBeTruthy();
+    expect(mine.body.meta.counts.IN_PROGRESS).toBe(1);
+    expect((await request(app).get("/api/v1/clients/cases").set(auth(other.token))).body.data).toEqual([]);
+    expect((await request(app).get("/api/v1/clients/cases").set(auth(lawyer.token))).status).toBe(403);
+  });
 });
 
 // ---------------------------------------------------------------------------

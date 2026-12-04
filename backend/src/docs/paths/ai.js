@@ -13,7 +13,8 @@ const pageParams = [q("page", { type: "integer", default: 1 }), q("limit", { typ
 const body = (schema) => ({ required: true, content: json(schema) });
 const str = (extra = {}) => ({ type: "string", ...extra });
 const disclaimer = str({ example: "Not legal advice. Automated results can be incomplete or wrong; consult a licensed lawyer." });
-const ENTITY_TYPES = ["DATE", "MONEY", "LAW_REFERENCE", "CASE_NUMBER", "COURT", "EMAIL", "PHONE", "NATIONAL_ID"];
+// demo provider types + the trained NER model's labels (AI_PROVIDER=ner)
+const ENTITY_TYPES = ["DATE", "MONEY", "LAW_REFERENCE", "CASE_NUMBER", "COURT", "EMAIL", "PHONE", "NATIONAL_ID", "GPE", "JUDGE", "LAWYER", "ORG", "OTHER_PERSON", "PETITIONER", "PRECEDENT", "PROVISION", "RESPONDENT", "STATUTE", "WITNESS"];
 const aiErrors = { 502: err("The AI provider failed (recorded as FAILED)"), 503: err("AI service is not configured"), 504: err("The AI provider timed out"), 429: err("Too many AI requests") };
 
 const schemas = {
@@ -45,6 +46,14 @@ const paths = {
       description: "The text is not stored, only its SHA-256, length and the entities found. `documentId` links the analysis to a document you can see.",
       requestBody: body({ type: "object", required: ["text"], properties: { text: str({ minLength: 20, maxLength: 20000 }), documentId: { type: "integer" } } }),
       responses: { 200: ok("Entities", ref("NerResult")), 404: err("Document not found"), 422: R("ValidationError"), ...aiErrors },
+    },
+  },
+  "/ai/ner/analyze-file": {
+    post: {
+      tags: ["AI"], summary: "Find legal entities in a PDF (needs AI_PROVIDER=ner; 30 per 15 min)", security: secured,
+      description: "Multipart upload, field `file` (PDF only, checked by its %PDF- header). The NER model service extracts the text and runs the model. The file and its text are not stored, only the SHA-256, the text length and the entities.",
+      requestBody: { required: true, content: { "multipart/form-data": { schema: { type: "object", required: ["file"], properties: { file: { type: "string", format: "binary" } } } } } },
+      responses: { 200: ok("Entities", ref("NerResult")), 413: err("File too large"), 422: R("ValidationError"), ...aiErrors },
     },
   },
   "/ai/ner/history": { get: { tags: ["AI"], summary: "My past analyses", security: secured, parameters: pageParams, responses: { 200: page("History", ref("NerResult")) } } },

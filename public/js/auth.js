@@ -228,7 +228,7 @@ const PORTAL = {
   client: {
     home: "home",
     nav: "clientNav",
-    pages: ["home", "lawyers", "profile", "consultation", "dashboard", "chat", "reviews", "faq", "complaints", "ai-tools", "contact"],
+    pages: ["home", "lawyers", "profile", "consultation", "dashboard", "my-cases", "chat", "reviews", "faq", "complaints", "ai-tools", "contact"],
     footer: [
       ["home", "Home"],
       ["lawyers", "Lawyers"],

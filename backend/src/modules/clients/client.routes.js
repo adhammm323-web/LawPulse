@@ -14,6 +14,8 @@ const { uploadSingle } = require("../../middleware/upload");
 const { idParams } = require("../../validators/common");
 const consultationSchemas = require("../consultations/consultation.schemas");
 const consultationController = require("../consultations/consultation.controller");
+const caseSchemas = require("../cases/case.schemas");
+const caseController = require("../cases/case.controller");
 const dashboard = require("../dashboard/dashboard.service");
 const { ok } = require("../../utils/response");
 
@@ -28,6 +30,9 @@ router.get("/reviews", ...require("../reviews/review.routes").handlers.listForCl
 router.get("/consultations", validate({ query: consultationSchemas.listQuery }), asyncHandler(consultationController.listForClient));
 router.post("/consultations", validate({ body: consultationSchemas.createBody }), asyncHandler(consultationController.create));
 router.get("/consultations/:id", validate({ params: idParams }), asyncHandler(consultationController.get));
+
+// Cases: only the client's own (detail with the lawyer's updates: GET /cases/:id).
+router.get("/cases", validate({ query: caseSchemas.listQuery }), asyncHandler(caseController.listForClient));
 router.patch(
   "/consultations/:id/cancel",
   validate({ params: idParams, body: consultationSchemas.cancelBody }),

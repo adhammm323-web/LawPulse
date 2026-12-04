@@ -39,16 +39,21 @@ async function run(fn) {
   } catch (err) {
     // eslint-disable-next-line no-console
     if (!env.isTest) console.error("[ai]", err.code || err.message);
-    const e = new AiCallError(err instanceof AiCallError ? err.code : "PROVIDER_ERROR");
+    let code = "PROVIDER_ERROR";
+    if (err instanceof AiCallError || ["TIMEOUT", "UNAVAILABLE"].includes(err?.code)) code = err.code;
+    else if (err instanceof ApiError) code = "INVALID_INPUT"; // the provider rejected the input (e.g. not a readable PDF)
+    const e = new AiCallError(code);
     e.latencyMs = Date.now() - started;
+    if (err instanceof ApiError) e.http = err;
     throw e;
   }
 }
 
 function toHttpError(err) {
-  return err.code === "TIMEOUT"
-    ? new ApiError(504, "The AI service took too long to answer. Please try again.")
-    : new ApiError(502, "The AI service failed to answer. Please try again later.");
+  if (err.http) return err.http;
+  if (err.code === "TIMEOUT") return new ApiError(504, "The AI service took too long to answer. Please try again.");
+  if (err.code === "UNAVAILABLE") return new ApiError(503, "The AI model service is not running. Please try again later.");
+  return new ApiError(502, "The AI service failed to answer. Please try again later.");
 }
 
 const mask = (e) => (e.type === "NATIONAL_ID" ? { ...e, text: e.text.slice(0, 3) + "*".repeat(e.text.length - 5) + e.text.slice(-2) } : e);
@@ -81,6 +86,32 @@ async function analyze(user, { text, documentId }) {
   return {
     id: row.id, provider: adapter.name, documentId: row.documentId, inputChars: row.inputChars,
     entities, counts: countByType(entities), latencyMs: out.latencyMs, createdAt: row.createdAt, disclaimer: DISCLAIMER,
+  };
+}
+
+/** A PDF uploaded on the AI Tools page: the model service reads its text and finds the entities.
+    Like analyze(), the file and its text are NOT stored: only the SHA-256, the text length and the entities. */
+async function analyzeFile(user, file) {
+  const adapter = ai.current();
+  if (typeof adapter.extractFromPdf !== "function") throw new ApiError(503, "PDF analysis needs the NER model service (AI_PROVIDER=ner).");
+  if (!file || !file.buffer?.length) throw ApiError.validation([{ field: "file", message: "Choose a PDF file." }]);
+  if (file.buffer.subarray(0, 5).toString("latin1") !== "%PDF-") throw ApiError.validation([{ field: "file", message: "Only PDF files can be analysed." }]);
+  const base = { userId: user.id, documentId: null, inputSha256: crypto.createHash("sha256").update(file.buffer).digest("hex"), provider: adapter.name };
+  const filename = String(file.originalname || "document.pdf").replace(/[^\w .()-]/g, "_").slice(0, 120);
+
+  let out;
+  try {
+    out = await run(() => adapter.extractFromPdf(file.buffer, filename));
+  } catch (err) {
+    await prisma.aiDocumentAnalysis.create({ data: { ...base, inputChars: 0, status: "FAILED", errorCode: err.code, latencyMs: err.latencyMs } });
+    throw toHttpError(err);
+  }
+  const entities = (out.value.entities || []).map(({ type, text: t, start, end }) => mask({ type, text: t, start, end }));
+  const inputChars = (out.value.text || "").length;
+  const row = await prisma.aiDocumentAnalysis.create({ data: { ...base, inputChars, status: "SUCCEEDED", entities, latencyMs: out.latencyMs } });
+  return {
+    id: row.id, provider: adapter.name, filename, inputChars, entities, counts: countByType(entities),
+    latencyMs: out.latencyMs, createdAt: row.createdAt, disclaimer: DISCLAIMER,
   };
 }
 
@@ -179,4 +210,4 @@ async function adminStats() {
   };
 }
 
-module.exports = { analyze, nerHistory, search, searchHistory, adminStats, DISCLAIMER };
+module.exports = { analyze, analyzeFile, nerHistory, search, searchHistory, adminStats, DISCLAIMER };

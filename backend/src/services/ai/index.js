@@ -6,10 +6,12 @@
      extractEntities(text)                  -> { entities: [{ type, text, start, end }] }
      search(query, { corpus, limit })       -> { results: [{ source, id, score }] }   (ids from the corpus only)
 
-   Only "demo" exists today: rule-based extraction (regular expressions, English + Arabic) and keyword
-   ranking over the platform's own FAQ and legal-resource records. It never invents results, and it is
-   refused in production by config/environment.js. With AI_PROVIDER=none every AI endpoint answers 503.
-   A real provider (Claude API, OpenAI, a self-hosted model) is added as another adapter once chosen. */
+   Adapters:
+   - "demo": rule-based extraction (regular expressions, English + Arabic) and keyword ranking over the
+     platform's own FAQ and legal-resource records. Never invents results; refused in production.
+   - "ner": the team's trained legal NER model (BiLSTM + char CNN + CRF) served by ai-service/ (Python,
+     FastAPI). Also reads PDFs: extractFromPdf(buffer) -> { text, entities }. Search uses the keyword ranking.
+   With AI_PROVIDER=none every AI endpoint answers 503. */
 "use strict";
 
 const env = require("../../config/environment");
@@ -106,7 +108,60 @@ const demo = {
   },
 };
 
-const ADAPTERS = { demo };
+// ---------------------------------------------------------------------------
+// NER model: the team's trained legal NER (BiLSTM + char CNN + CRF) in ai-service/ (Python / FastAPI).
+// The URL is fixed in the server config; the timeout is enforced by the caller (ai.service run()) and by
+// the abort signal here, so a stuck service never holds a request open.
+
+const SERVICE_LABELS = new Set(["CASE_NUMBER", "COURT", "DATE", "GPE", "JUDGE", "LAWYER", "ORG", "OTHER_PERSON", "PETITIONER", "PRECEDENT", "PROVISION", "RESPONDENT", "STATUTE", "WITNESS"]);
+
+async function callService(path, init) {
+  const headers = { Accept: "application/json", ...(init.headers || {}) };
+  if (env.AI_SERVICE_KEY) headers["X-AI-Key"] = env.AI_SERVICE_KEY;
+  let res;
+  try {
+    res = await fetch(new URL(path, env.AI_SERVICE_URL), { ...init, headers, signal: AbortSignal.timeout(env.AI_TIMEOUT_MS) });
+  } catch (err) {
+    throw Object.assign(new Error("AI service unreachable"), { code: err?.name === "TimeoutError" ? "TIMEOUT" : "UNAVAILABLE" });
+  }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    // 4xx from the service = the input (e.g. not a real PDF): shown to the user; 5xx = provider error.
+    if (res.status >= 400 && res.status < 500) throw new ApiError(422, typeof body.detail === "string" ? body.detail : "The AI service could not read this input.");
+    throw Object.assign(new Error("AI service error " + res.status), { code: "PROVIDER_ERROR" });
+  }
+  return body;
+}
+
+/** Keeps only well-formed entities with known labels; offsets are re-checked against the text. */
+function fromService(entities, text) {
+  return (Array.isArray(entities) ? entities : [])
+    .filter((e) => e && SERVICE_LABELS.has(e.label) && typeof e.text === "string" && Number.isInteger(e.start) && Number.isInteger(e.end))
+    .filter((e) => e.start >= 0 && e.end <= text.length && e.start < e.end)
+    .map((e) => ({ type: e.label, text: e.text, start: e.start, end: e.end }));
+}
+
+const ner = {
+  name: "ner-bilstm-crf",
+  matchType: "keyword",
+  async extractEntities(text) {
+    const out = await callService("/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+    return { entities: fromService(out.entities, text) };
+  },
+  /** PDF -> { text, entities }: the service extracts the text (PyMuPDF) and runs the model on it. */
+  async extractFromPdf(buffer, filename) {
+    const form = new FormData();
+    form.append("file", new Blob([buffer], { type: "application/pdf" }), filename || "document.pdf");
+    const out = await callService("/extract", { method: "POST", body: form });
+    const text = typeof out.text === "string" ? out.text : "";
+    return { text, entities: fromService(out.entities, text) };
+  },
+  async search(query, { corpus, limit }) {
+    return { results: rank(query, corpus, limit) }; // the NER model does not do search
+  },
+};
+
+const ADAPTERS = { demo, ner };
 
 /** The configured adapter, or 503 when AI is not set up (never a made-up answer). */
 function current() {

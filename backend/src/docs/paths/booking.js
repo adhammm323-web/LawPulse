@@ -128,6 +128,9 @@ const paths = {
   "/clients/dashboard": {
     get: { tags: ["Clients"], summary: "Dashboard numbers, next appointment, recent consultations", security: secured, responses: { 200: ok("Dashboard", { type: "object" }) } },
   },
+  "/clients/cases": {
+    get: { tags: ["Clients"], summary: "My cases (meta.counts has totals per status). Detail with the lawyer's updates: GET /cases/{id}", security: secured, parameters: [statusFilter(["OPEN", "IN_PROGRESS", "UNDER_REVIEW", "CLOSED"]), ...pageParams], responses: { 200: page("Cases", ref("Case")) } },
+  },
   "/clients/consultations": {
     get: { tags: ["Clients"], summary: "My consultations", security: secured, parameters: [statusFilter(CONSULTATION_STATUSES), ...pageParams], responses: { 200: page("Consultations", ref("Consultation")) } },
     post: {

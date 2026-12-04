@@ -14,8 +14,8 @@
       <div class="bg-white rounded-4 p-4 h-100">
         <h3>Document Analyzer</h3>
         <p class="text-secondary">
-          Paste contract or court text to find dates, amounts, laws, courts and case
-          numbers. The text itself is not stored.
+          Paste contract or court text, or upload a PDF, to find judges, lawyers, parties,
+          courts, laws, dates and case numbers. The text itself is not stored.
         </p>
         <form class="mt-3" id="nerForm" novalidate>
           <label for="nerText">Text (Arabic or English)</label>
@@ -27,6 +27,14 @@
             maxlength="20000"
             placeholder="Paste text here…"
           ></textarea>
+          <label class="mt-3" for="nerFile">Or upload a PDF (judgment, contract…)</label>
+          <input
+            class="form-control shadow-none"
+            id="nerFile"
+            name="file"
+            type="file"
+            accept="application/pdf,.pdf"
+          />
           <button class="mt-3 btn btn-dark law-btn fw-semibold rounded-3" type="submit">
             Analyze
           </button>

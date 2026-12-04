@@ -42,6 +42,7 @@ const PAGE_LOADERS = {
   lawyers: loadDirectory,
   dashboard: loadClientDashboard,
   reviews: loadClientReviews,
+  "my-cases": loadClientCases,
   chat: loadChat,
   faq: loadFaq,
   complaints: loadClientComplaints,

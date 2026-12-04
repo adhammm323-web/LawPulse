@@ -80,12 +80,13 @@ async function detail(user, id) {
   };
 }
 
-async function listForLawyer(lawyer, { status, page, limit }) {
-  const where = { lawyerId: lawyer.id, ...(status && { status }) };
+/** Cases of one lawyer (owner = "lawyerId") or one client (owner = "clientId"), newest activity first. */
+async function listFor(owner, user, { status, page, limit }) {
+  const where = { [owner]: user.id, ...(status && { status }) };
   const [rows, total, grouped] = await prisma.$transaction([
     prisma.case.findMany({ where, include: BASE_INCLUDE, orderBy: [{ updatedAt: "desc" }, { id: "desc" }], skip: (page - 1) * limit, take: limit }),
     prisma.case.count({ where }),
-    prisma.case.groupBy({ by: ["status"], where: { lawyerId: lawyer.id }, _count: true, orderBy: { status: "asc" } }),
+    prisma.case.groupBy({ by: ["status"], where: { [owner]: user.id }, _count: true, orderBy: { status: "asc" } }),
   ]);
   const counts = { OPEN: 0, IN_PROGRESS: 0, UNDER_REVIEW: 0, CLOSED: 0 };
   for (const g of grouped) counts[g.status] = g._count;
@@ -174,4 +175,7 @@ async function addUpdate(lawyer, id, { note, visibleToClient, nextAction, nextAp
   });
 }
 
-module.exports = { listForLawyer, detail, changeStatus, addUpdate, toDto, TRANSITIONS };
+const listForLawyer = (lawyer, query) => listFor("lawyerId", lawyer, query);
+const listForClient = (client, query) => listFor("clientId", client, query);
+
+module.exports = { listForLawyer, listForClient, detail, changeStatus, addUpdate, toDto, TRANSITIONS };

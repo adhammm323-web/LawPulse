@@ -617,3 +617,92 @@
 .footer small {
   color: #98751d;
 }
+
+/* ---------- Client: My Cases (#my-cases) ---------- */
+.case-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.case-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 14px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.case-item span {
+  font-size: 13px;
+  color: #6c757d;
+}
+.case-item:hover,
+.case-item.active {
+  border-color: var(--gold);
+  background: #f7f2e8;
+}
+.case-item.active {
+  box-shadow: inset 4px 0 0 var(--gold);
+}
+.case-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.case-next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  border-radius: 10px;
+  background: #f7f2e8;
+  border: 1px solid #e1d3b4;
+  color: #72591b;
+  font-weight: 600;
+}
+#clientCaseDetail h4 {
+  margin: 18px 0 10px;
+  font-size: 16px;
+}
+.case-updates {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-left: 2px solid #e1d3b4;
+}
+.case-updates li {
+  position: relative;
+  padding: 0 0 16px 18px;
+}
+.case-updates li::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.case-updates small {
+  color: #6c757d;
+}
+.case-updates p {
+  margin-top: 4px;
+}
+.case-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}

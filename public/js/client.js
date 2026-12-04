@@ -431,3 +431,113 @@ function complaintView(c, asAdmin, extra) {
     extra || el("div", { class: "x-actions" }, el("button", { type: "button", class: "btn btn-ghost", onclick: closeModal, text: "Close" })),
   );
 }
+
+// ---------- my cases ----------
+let selectedClientCase = null;
+
+/** صفحة "My Cases": قضايا العميل على الشمال، وتفاصيل القضية المختارة على اليمين. */
+async function loadClientCases() {
+  const list = $("#clientCasesList");
+  const detail = $("#clientCaseDetail");
+  list.replaceChildren(emptyBlock("Loading…"));
+  detail.replaceChildren();
+  try {
+    const { data } = await Api.page("/clients/cases?limit=100");
+    if (!data.length) {
+      list.replaceChildren(emptyBlock("No cases yet. Request a consultation from Find Lawyer."));
+      detail.replaceChildren(emptyBlock("When a lawyer accepts your consultation, the case details appear here."));
+      return;
+    }
+    if (!data.some((c) => c.id === selectedClientCase)) selectedClientCase = data[0].id;
+    list.replaceChildren(
+      ...data.map((c) =>
+        el(
+          "button",
+          {
+            type: "button",
+            class: "case-item" + (c.id === selectedClientCase ? " active" : ""),
+            "aria-pressed": String(c.id === selectedClientCase),
+            onclick: () => {
+              selectedClientCase = c.id;
+              loadClientCases();
+            },
+          },
+          el("strong", { text: c.title }),
+          el("span", { text: c.lawyer.fullName + " • updated " + fmtDate(c.updatedAt) }),
+          pill(c.status),
+        ),
+      ),
+    );
+    await showClientCase(selectedClientCase);
+  } catch (err) {
+    list.replaceChildren(errorBlock(err, loadClientCases));
+  }
+}
+
+/** تفاصيل قضية واحدة: الحالة، والخطوة الجاية، وتحديثات المحامي، والمواعيد. */
+async function showClientCase(id) {
+  const box = $("#clientCaseDetail");
+  box.replaceChildren(emptyBlock("Loading…"));
+  try {
+    const c = await Api.get("/cases/" + id);
+    box.replaceChildren(
+      el(
+        "div",
+        { class: "case-head" },
+        el(
+          "div",
+          {},
+          el("h3", { text: c.title }),
+          el("p", { class: "text-secondary", text: "Lawyer: " + c.lawyer.fullName + " • opened " + fmtDate(c.createdAt) }),
+        ),
+        pill(c.status),
+      ),
+      c.nextAction
+        ? el(
+            "div",
+            { class: "case-next" },
+            icon("flag", "sm"),
+            el("span", { text: "Next step: " + c.nextAction + (c.dueDate ? " • " + fmtDate(c.dueDate) : "") }),
+          )
+        : null,
+      el("h4", { text: "Updates from your lawyer" }),
+      c.updates.length
+        ? el(
+            "ol",
+            { class: "case-updates" },
+            ...c.updates.map((u) => el("li", {}, el("small", { text: fmtDateTime(u.createdAt) + " • " + u.author.fullName }), el("p", { text: u.note }))),
+          )
+        : emptyBlock("No updates yet. Your lawyer's notes will appear here."),
+      el("h4", { text: "Meetings" }),
+      c.appointments.length
+        ? el(
+            "div",
+            { class: "schedule-list" },
+            ...c.appointments.map((a) =>
+              el(
+                "div",
+                {},
+                el("span", {}, icon("calendar", "sm")),
+                el(
+                  "div",
+                  {},
+                  el("strong", { text: a.label }),
+                  el("small", { text: fmtDateTime(a.startsAt) + " • " + (a.mode === "ONLINE" ? "Online" : "In person") }),
+                ),
+                pill(a.status),
+              ),
+            ),
+          )
+        : emptyBlock("No meetings booked."),
+      el(
+        "div",
+        { class: "case-actions" },
+        el("a", { class: "btn btn-primary btn-sm", href: "#chat" }, icon("message-circle", "sm"), "Message your lawyer"),
+        el("a", { class: "btn btn-ghost btn-sm", href: "#dashboard" }, icon("file-text", "sm"), "My documents"),
+      ),
+    );
+    refreshIcons();
+  } catch (err) {
+    box.replaceChildren(errorBlock(err, () => showClientCase(id)));
+  }
+}

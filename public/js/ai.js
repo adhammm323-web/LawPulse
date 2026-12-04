@@ -15,32 +15,70 @@ const ENTITY_LABELS = {
   EMAIL: "Email",
   PHONE: "Phone",
   NATIONAL_ID: "National ID",
+  // labels of the trained legal NER model (AI_PROVIDER=ner)
+  STATUTE: "Law / statute",
+  PROVISION: "Article / section",
+  PRECEDENT: "Precedent",
+  JUDGE: "Judge",
+  LAWYER: "Lawyer",
+  PETITIONER: "Petitioner",
+  RESPONDENT: "Respondent",
+  WITNESS: "Witness",
+  OTHER_PERSON: "Other person",
+  ORG: "Organization",
+  GPE: "Place",
 };
+
+/** يعرض نتيجة التحليل: عدد العناصر، وكل نوع والقيم اللي اتلقت (من غير تكرار). */
+function showNerResult(r, source) {
+  const groups = {};
+  r.entities.forEach((x) => {
+    const list = (groups[x.type] = groups[x.type] || []);
+    if (!list.includes(x.text)) list.push(x.text);
+  });
+  $("#nerResult").replaceChildren(
+    el("p", { class: "small text-secondary", text: (source ? source + " • " : "") + r.entities.length + " item(s) found • " + r.disclaimer }),
+    ...(r.entities.length
+      ? Object.keys(groups).map((type) =>
+          el(
+            "div",
+            { class: "mb-2" },
+            el("strong", { text: (ENTITY_LABELS[type] || type) + ": " }),
+            el("div", { class: "practice-tags" }, ...groups[type].map((t) => el("span", { text: t }))),
+          ),
+        )
+      : [emptyBlock("Nothing recognisable was found in this text.")]),
+  );
+}
 
 function setupAiTools() {
   $("#nerForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const text = $("#nerText");
-    if (text.value.trim().length < 20) return setFieldState(text, "Paste at least 20 characters of text.");
-    setFieldState(text, "");
+    const fileInput = $("#nerFile");
+    const file = fileInput.files[0];
+    const button = $("[type='submit']", e.target);
     const out = $("#nerResult");
+    // A chosen PDF wins over the text box.
+    if (file) {
+      setFieldState(text, "");
+      if (!/\.pdf$/i.test(file.name)) return setFieldState(fileInput, "Choose a PDF file.");
+      setFieldState(fileInput, "");
+      const form = new FormData();
+      form.append("file", file);
+      try {
+        const r = await withBusy(button, () => Api.upload("/ai/ner/analyze-file", form));
+        showNerResult(r, r.filename);
+      } catch (err) {
+        out.replaceChildren(errorBlock(err));
+      }
+      return;
+    }
+    if (text.value.trim().length < 20) return setFieldState(text, "Paste at least 20 characters of text, or upload a PDF.");
+    setFieldState(text, "");
     try {
-      const r = await withBusy($("[type='submit']", e.target), () => Api.post("/ai/ner/analyze", { text: text.value.trim() }));
-      const groups = {};
-      r.entities.forEach((x) => (groups[x.type] = groups[x.type] || []).push(x.text));
-      out.replaceChildren(
-        el("p", { class: "small text-secondary", text: r.entities.length + " item(s) found • " + r.disclaimer }),
-        ...(r.entities.length
-          ? Object.keys(groups).map((type) =>
-              el(
-                "div",
-                { class: "mb-2" },
-                el("strong", { text: (ENTITY_LABELS[type] || type) + ": " }),
-                el("div", { class: "practice-tags" }, ...groups[type].map((t) => el("span", { text: t }))),
-              ),
-            )
-          : [emptyBlock("Nothing recognisable was found in this text.")]),
-      );
+      const r = await withBusy(button, () => Api.post("/ai/ner/analyze", { text: text.value.trim() }));
+      showNerResult(r);
     } catch (err) {
       out.replaceChildren(errorBlock(err));
     }

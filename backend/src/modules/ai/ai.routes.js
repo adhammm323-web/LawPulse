@@ -17,6 +17,7 @@ const { idParams, id, upper } = require("../../validators/common");
 const { audit } = require("../../services/audit");
 const { ok, created, paginated } = require("../../utils/response");
 const service = require("./ai.service");
+const { uploadSingle } = require("../../middleware/upload");
 
 const historyQuery = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -39,6 +40,9 @@ const aiRouter = express.Router();
 aiRouter.use(authenticate);
 aiRouter.post("/ner/analyze", aiLimiter, validate({ body: analyzeBody }), asyncHandler(async (req, res) =>
   ok(res, await service.analyze(req.user, req.body), "Text analysed.")));
+// A PDF (multipart field "file"): needs AI_PROVIDER=ner, which reads the PDF text in the model service.
+aiRouter.post("/ner/analyze-file", aiLimiter, uploadSingle, asyncHandler(async (req, res) =>
+  ok(res, await service.analyzeFile(req.user, req.file), "Document analysed.")));
 aiRouter.get("/ner/history", validate({ query: historyQuery }), asyncHandler(async (req, res) => {
   const { items, meta } = await service.nerHistory(req.user, req.query);
   paginated(res, items, meta);

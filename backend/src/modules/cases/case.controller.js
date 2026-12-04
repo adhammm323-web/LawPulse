@@ -8,6 +8,10 @@ module.exports = {
     const { items, meta } = await service.listForLawyer(req.user, req.query);
     paginated(res, items, meta); // meta also carries { counts } per status for the dashboard cards
   },
+  async listForClient(req, res) {
+    const { items, meta } = await service.listForClient(req.user, req.query);
+    paginated(res, items, meta);
+  },
   async detail(req, res) {
     ok(res, await service.detail(req.user, req.params.id));
   },

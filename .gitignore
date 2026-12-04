@@ -23,3 +23,7 @@ eslint.config.js
 .prettierignore
 vitest.config.js
 tests/
+
+# Python AI service
+ai-service/.venv/
+__pycache__/

@@ -40,8 +40,14 @@ const schema = z.object({
   PAYMENT_WEBHOOK_SECRET: z.string().min(32, "PAYMENT_WEBHOOK_SECRET must be at least 32 characters").optional(),
   // AI (NER + semantic search). "none" = off (endpoints answer 503). "demo" = local rule-based
   // extraction and keyword search over FAQ + legal resources; refused in production.
-  AI_PROVIDER: z.enum(["none", "demo"]).default("none"),
+  // "ner" = the team's trained legal NER model, served by the Python service in ai-service/
+  // (text and PDF analysis); search still uses the keyword ranking.
+  AI_PROVIDER: z.enum(["none", "demo", "ner"]).default("none"),
   AI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(15000),
+  // Fixed, server-side address of the NER service (never taken from a request, so no SSRF).
+  AI_SERVICE_URL: z.string().url("AI_SERVICE_URL must be a URL, e.g. http://127.0.0.1:8000").default("http://127.0.0.1:8000"),
+  // Optional shared secret sent as X-AI-Key; set the same value as AI_SERVICE_KEY for the Python service.
+  AI_SERVICE_KEY: z.string().min(16, "AI_SERVICE_KEY must be at least 16 characters").optional(),
   // Where a lawyer who signs up starts:
   //   DRAFT    = full flow: the lawyer completes the profile + uploads the bar card + submits, then an admin approves.
   //   PENDING  = goes straight to the admin "Pending" tab; once the admin clicks Accept the lawyer shows in Find Lawyer.
