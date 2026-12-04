@@ -22,7 +22,7 @@ eslint.config.js
 .prettierrc.json
 .prettierignore
 vitest.config.js
-tests/
+/tests/
 
 # Python AI service
 ai-service/.venv/
